@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>{{ $invoice->number }}</title>
+<link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
 <style>
     @page{margin:0;size:80mm auto}
     *{box-sizing:border-box;margin:0;padding:0}
@@ -20,6 +21,7 @@
     .void{border:2px solid #000;font-weight:700;font-size:15px;margin:6px 0}
     .actions{text-align:center;margin:12px}
     button{font:inherit;padding:10px 24px;cursor:pointer}
+    .ticket{break-before:page;page-break-before:always}.ticket td{font-size:15px;font-weight:700;padding:4px 0}
     @media print{body{background:#fff}.paper{margin:0;width:100%;max-width:80mm}.actions{display:none}}
 </style>
 </head>
@@ -38,6 +40,7 @@
         <tr><td>{{ __('Invoice') }}</td><td class="n" dir="ltr">{{ $invoice->number }}</td></tr>
         <tr><td>{{ __('Date') }}</td><td class="n" dir="ltr">{{ $invoice->created_at->format('Y-m-d h:i A') }}</td></tr>
         <tr><td>{{ __('Cashier') }}</td><td class="n">{{ $invoice->user->name }}</td></tr>
+        <tr><td>{{ __('Order type') }}</td><td class="n">{{ __('order.'.$invoice->order_type) }}@if($invoice->table_number) — {{ $invoice->table_number }}@endif</td></tr>
         @if($invoice->customer_name)<tr><td>{{ __('Customer') }}</td><td class="n">{{ $invoice->customer_name }}</td></tr>@endif
         @if($invoice->customer_phone)<tr><td>{{ __('Phone number') }}</td><td class="n" dir="ltr">{{ $invoice->customer_phone }}</td></tr>@endif
     </table>
@@ -65,6 +68,9 @@
     <hr>
     <div class="c">{{ $shop['footer'] }}</div>
 </div>
+@if(request()->boolean('ticket'))
+    @include('invoices.ticket')
+@endif
 <div class="actions"><button onclick="window.print()">🖨️ {{ __('Print') }}</button></div>
 @if(request()->boolean('print'))<script>window.addEventListener('load', () => window.print());</script>@endif
 </body>

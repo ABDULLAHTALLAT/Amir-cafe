@@ -8,7 +8,7 @@ class Invoice extends Model
 {
     protected $fillable = [
         'token', 'number', 'user_id', 'customer_name', 'customer_phone', 'payment_method', 'subtotal', 'discount',
-        'tax_rate', 'tax', 'total', 'paid', 'change_due', 'status', 'voided_by', 'voided_at', 'void_reason',
+        'tax_rate', 'tax', 'total', 'paid', 'change_due', 'status', 'voided_by', 'voided_at', 'void_reason', 'shift_id', 'order_type', 'table_number', 'note',
     ];
 
     protected function casts(): array

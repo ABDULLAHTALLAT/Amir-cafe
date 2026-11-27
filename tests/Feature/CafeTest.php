@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\User;
@@ -17,6 +18,11 @@ class CafeTest extends TestCase
     private function user(string $role = 'admin', string $username = 'owner'): User
     {
         return User::create(['name' => $username, 'username' => $username, 'password' => 'secret-pass', 'role' => $role, 'is_active' => true]);
+    }
+
+    private function piece(): Product
+    {
+        return Product::where('track_stock', true)->orderBy('id')->firstOrFail();
     }
 
     private function order(Product $p, int $qty, array $extra = []): array
@@ -37,7 +43,7 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $product = Product::first();
+        $product = $this->piece();
         $this->postJson('/pos/checkout', $this->order($product, 2, ['customer_name' => 'Ali']))->assertOk();
         $invoice = Invoice::first();
 
@@ -54,7 +60,7 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $product = Product::first();
+        $product = $this->piece();
         $order = $this->order($product, 3, ['discount' => 5, 'paid' => 100]);
 
         $this->postJson('/pos/checkout', $order)->assertOk();
@@ -65,14 +71,14 @@ class CafeTest extends TestCase
         $invoice = Invoice::first();
         $this->assertSame($product->price * 3 - 500, $invoice->total);
         $this->assertSame(10000 - $invoice->total, $invoice->change_due);
-        $this->assertSame('INV-000001', $invoice->number);
+        $this->assertSame('INV-'.str_pad((string) $invoice->id, 6, '0', STR_PAD_LEFT), $invoice->number);
     }
 
     public function test_cannot_oversell_and_nothing_is_saved(): void
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        [$first, $second] = Product::take(2)->get()->all();
+        [$first, $second] = Product::where('track_stock', true)->orderBy('id')->take(2)->get()->all();
         $order = $this->order($first, 1);
         $order['items'][] = ['id' => $second->id, 'quantity' => $second->stock + 1];
 
@@ -86,7 +92,7 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $this->postJson('/pos/checkout', $this->order(Product::first(), 2, ['paid' => 1]))->assertStatus(422);
+        $this->postJson('/pos/checkout', $this->order($this->piece(), 2, ['paid' => 1]))->assertStatus(422);
         $this->assertSame(0, Invoice::count());
     }
 
@@ -94,7 +100,7 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $product = Product::first();
+        $product = $this->piece();
         $this->postJson('/pos/checkout', $this->order($product, 4))->assertOk();
         $invoice = Invoice::first();
 
@@ -109,7 +115,7 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $product = Product::first();
+        $product = $this->piece();
 
         $this->post("/inventory/{$product->id}", ['type' => 'purchase', 'quantity' => 10]);
         $this->assertSame($product->stock + 10, $product->fresh()->stock);
@@ -123,11 +129,11 @@ class CafeTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->actingAs($this->user());
-        $data = ['category_id' => 1, 'name_ar' => 'سحلب', 'name_en' => 'Sahlab', 'icon' => '🥛', 'price' => 30.5, 'cost' => 10,
+        $data = ['category_id' => Category::value('id'), 'name_ar' => 'منتج تجربة', 'name_en' => 'Test item', 'icon' => '🥛', 'price' => 30.5, 'cost' => 10,
             'low_stock_at' => 5, 'opening_stock' => 20, 'track_stock' => 1, 'is_active' => 1];
 
         $this->post('/products', $data)->assertRedirect('/products');
-        $product = Product::where('name_en', 'Sahlab')->firstOrFail();
+        $product = Product::where('name_en', 'Test item')->firstOrFail();
         $this->assertSame([3050, 20], [$product->price, $product->stock]);
 
         $this->put("/products/{$product->id}", array_merge($data, ['price' => 35]))->assertRedirect('/products');
@@ -143,7 +149,8 @@ class CafeTest extends TestCase
 
         $this->actingAs($this->user('cashier', 'sara'));
         $this->get('/pos')->assertOk();
-        foreach (['/dashboard', '/products', '/inventory', '/users', '/settings', '/reports/export'] as $url) {
+        $this->get('/shifts')->assertOk();
+        foreach (['/dashboard', '/products', '/inventory', '/users', '/settings', '/reports/export', '/reports', '/coffee-yield', '/ingredients', '/suppliers', '/purchases', '/expenses'] as $url) {
             $this->get($url)->assertForbidden();
         }
         $this->get("/invoices/{$invoice->id}")->assertForbidden();

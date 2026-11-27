@@ -12,6 +12,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side nav a{padding:10px 12px;border-radius:10px;opacity:.82;display:flex;gap:10px}
 .side nav a:hover{background:rgba(255,255,255,.07);opacity:1}
 .side nav a.on{background:var(--accent);color:#fff;opacity:1;font-weight:700}
+.side .group{font-size:11px;opacity:.5;font-weight:700;margin:10px 12px 0}
 .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .side .foot .btn{background:rgba(255,255,255,.08);border-color:transparent;color:inherit}
 .main{padding:26px;min-width:0}
@@ -50,6 +51,7 @@ label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bot
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>input,.row>select{width:auto;flex:1;min-width:120px}
 .alert{padding:12px 16px;border-radius:12px;margin-bottom:14px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.alert.warn{background:var(--accent-soft);color:#7a4312}
 .alert.bad{background:var(--bad-soft);color:var(--bad)}
 .muted{color:var(--muted)}
 .pager{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px}
@@ -74,6 +76,7 @@ label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bot
 .product small{display:block;color:var(--muted);font-size:11.5px}
 .cart{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.line-note{grid-column:1/-1;min-height:34px;padding:4px 10px;font-size:13px}
 .qty{display:flex;align-items:center;gap:6px}
 .qty button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--accent-soft);cursor:pointer;font-weight:800}
 .qty span{min-width:24px;text-align:center;font-weight:700}
@@ -87,3 +90,16 @@ details summary{cursor:pointer;font-weight:700;color:var(--muted);margin-bottom:
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.pos{grid-template-columns:minmax(0,1fr) 320px}}
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px}.side nav{flex-direction:row;overflow-x:auto}.side nav a{white-space:nowrap}.brand{margin-bottom:8px}.side .foot{flex-direction:row;align-items:center;margin-top:8px}.main{padding:16px}.g2,.pos{grid-template-columns:1fr}.cart{position:static;max-height:none}}
 @media(max-width:480px){.g4{grid-template-columns:1fr}}
+
+/* Operations */
+.recipe{border:1px dashed var(--line);border-radius:12px;padding:14px;margin-top:16px}
+.recipe legend{font-weight:800;padding:0 8px}
+.recipe-row,.entry-row{margin:8px 0}
+.stat .up{color:var(--ok)}.stat .down{color:var(--bad)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bars.dense{gap:3px}
+.bars.dense span{font-size:10px;white-space:nowrap}
+.meter{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden;min-width:80px}
+.meter i{display:block;height:100%;background:var(--accent)}
+@media(max-width:1100px){.g3{grid-template-columns:1fr}}
+@media(max-width:860px){.side .group{display:none}.side nav{padding-bottom:4px}}

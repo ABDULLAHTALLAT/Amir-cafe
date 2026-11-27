@@ -15,6 +15,7 @@
         <div><label for="low_stock_at">{{ __('Alert when stock reaches') }}</label><input id="low_stock_at" type="number" min="0" name="low_stock_at" required value="{{ old('low_stock_at', $product->low_stock_at) }}"></div>
         @unless($product->exists)<div><label for="opening_stock">{{ __('Opening stock') }}</label><input id="opening_stock" type="number" min="0" name="opening_stock" value="{{ old('opening_stock', 0) }}"></div>@endunless
     </div>
+    @include('products.recipe')
     <div class="check" style="margin-top:14px"><input id="track_stock" type="checkbox" name="track_stock" value="1" @checked($errors->any() ? old('track_stock') : $product->track_stock)><label for="track_stock">{{ __('Track stock') }}</label></div>
     <div class="check" style="margin:8px 0 16px"><input id="is_active" type="checkbox" name="is_active" value="1" @checked($errors->any() ? old('is_active') : $product->is_active)><label for="is_active">{{ __('Show in cashier') }}</label></div>
     <button class="btn primary">{{ __('Save') }}</button> <a class="btn" href="{{ route('products.index') }}">{{ __('Back') }}</a>

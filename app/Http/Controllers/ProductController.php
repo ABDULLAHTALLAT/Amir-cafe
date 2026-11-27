@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Ingredient;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\StockService;
@@ -14,12 +15,13 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::with('category')
+        $products = Product::with('category', 'recipe.ingredient')
+            ->when($request->integer('category'), fn ($q, $c) => $q->where('category_id', $c))
             ->when($request->string('q')->toString(), fn ($q, $t) => $q->where(fn ($w) => $w
                 ->where('name_ar', 'like', "%{$t}%")->orWhere('name_en', 'like', "%{$t}%")))
             ->orderBy('category_id')->orderBy('id')->paginate(30)->withQueryString();
 
-        return view('products.index', compact('products'));
+        return view('products.index', ['products' => $products, 'categories' => Category::orderBy('id')->get()]);
     }
 
     public function create()
@@ -27,17 +29,20 @@ class ProductController extends Controller
         return view('products.form', [
             'product' => new Product(['icon' => '☕', 'track_stock' => true, 'is_active' => true, 'low_stock_at' => 10]),
             'categories' => Category::orderBy('id')->get(),
+            'ingredients' => Ingredient::orderBy('kind')->orderBy('id')->get(),
         ]);
     }
 
     public function store(Request $request, StockService $stock)
     {
         $data = $this->validated($request);
+        $recipe = $this->recipe($request);
         $request->validate(['opening_stock' => 'nullable|integer|min:0|max:1000000']);
         $opening = $request->integer('opening_stock');
 
-        DB::transaction(function () use ($data, $opening, $stock, $request) {
-            $product = Product::create($data + ['stock' => 0]);
+        DB::transaction(function () use ($data, $recipe, $opening, $stock, $request) {
+            $product = Product::create(array_merge($data, $recipe ? ['track_stock' => false] : [], ['stock' => 0]));
+            $product->recipe()->createMany($recipe);
             if ($product->track_stock && $opening > 0) {
                 $stock->move($product, $opening, 'opening', $request->user()->id);
             }
@@ -48,12 +53,22 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        return view('products.form', ['product' => $product, 'categories' => Category::orderBy('id')->get()]);
+        return view('products.form', [
+            'product' => $product->load('recipe'),
+            'categories' => Category::orderBy('id')->get(),
+            'ingredients' => Ingredient::orderBy('kind')->orderBy('id')->get(),
+        ]);
     }
 
     public function update(Request $request, Product $product)
     {
-        $product->update($this->validated($request));
+        $data = $this->validated($request);
+        $recipe = $this->recipe($request);
+        DB::transaction(function () use ($product, $data, $recipe) {
+            $product->update(array_merge($data, $recipe ? ['track_stock' => false] : []));
+            $product->recipe()->delete();
+            $product->recipe()->createMany($recipe);
+        });
 
         return redirect()->route('products.index')->with('ok', __('Saved successfully'));
     }
@@ -109,6 +124,23 @@ class ProductController extends Controller
         });
 
         return back()->with('ok', __('Stock updated'));
+    }
+
+    /** @return array<int, array{ingredient_id: int, quantity: int}> */
+    private function recipe(Request $request): array
+    {
+        // Empty rows in the form are ignored.
+        $request->merge(['recipe' => array_values(array_filter((array) $request->input('recipe'), fn ($r) => ! empty($r['ingredient_id'])))]);
+        $data = $request->validate([
+            'recipe' => 'nullable|array|max:15',
+            'recipe.*.ingredient_id' => 'nullable|distinct|exists:ingredients,id',
+            'recipe.*.quantity' => 'nullable|required_with:recipe.*.ingredient_id|integer|min:1|max:100000',
+        ]);
+
+        return collect($data['recipe'] ?? [])
+            ->filter(fn ($row) => ! empty($row['ingredient_id']))
+            ->map(fn ($row) => ['ingredient_id' => (int) $row['ingredient_id'], 'quantity' => (int) $row['quantity']])
+            ->values()->all();
     }
 
     private function validated(Request $request): array

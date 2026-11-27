@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') — {{ $shop['name'] }}</title>
     <link rel="icon" href="{{ asset($shop['logo']) }}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -13,12 +13,7 @@
     <aside class="side">
         <div class="brand"><img src="{{ asset($shop['logo']) }}" alt=""><span>{{ $shop['name'] }}</span></div>
         <nav>
-            @php($links = auth()->user()->isAdmin()
-                ? [['dashboard','📊','Dashboard'],['pos','🧾','Cashier'],['invoices.index','📁','Invoices'],['products.index','☕','Products'],['inventory','📦','Inventory'],['users.index','👥','Users'],['settings','⚙️','Settings']]
-                : [['pos','🧾','Cashier'],['invoices.index','📁','Invoices']])
-            @foreach($links as [$route, $icon, $label])
-                <a href="{{ route($route) }}" @class(['on' => request()->routeIs(Str::before($route, '.').'*')])><span aria-hidden="true">{{ $icon }}</span>{{ __($label) }}</a>
-            @endforeach
+            @include('layouts.nav')
         </nav>
         <div class="foot">
             <span>{{ auth()->user()->name }}</span>

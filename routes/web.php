@@ -1,6 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\IngredientController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\CoffeeYieldController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PosController;
@@ -34,7 +41,26 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/receipt', [InvoiceController::class, 'receipt'])->name('invoices.receipt');
 
+    Route::get('/shifts', [ShiftController::class, 'index'])->name('shifts.index');
+    Route::post('/shifts/open', [ShiftController::class, 'open'])->name('shifts.open');
+    Route::post('/shifts/close', [ShiftController::class, 'close'])->name('shifts.close');
+
     Route::middleware('admin')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/coffee-yield', [CoffeeYieldController::class, 'index'])->name('yield');
+
+        Route::resource('ingredients', IngredientController::class)->except(['show']);
+        Route::post('/ingredients/{ingredient}/adjust', [IngredientController::class, 'adjust'])->name('ingredients.adjust');
+
+        Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
+
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
         Route::get('/reports/export', [InvoiceController::class, 'export'])->name('invoices.export');

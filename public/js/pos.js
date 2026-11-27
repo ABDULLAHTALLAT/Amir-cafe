@@ -3,7 +3,8 @@
   const T = data.text;
   const $ = (id) => document.getElementById(id);
   const KEY = 'amir-cart-v1';
-  let cart = {}, category = 0, method = 'cash', token = null, busy = false;
+  const HELD = 'amir-held-v1';
+  let cart = {}, notes = {}, held = [], category = 0, method = 'cash', orderType = 'takeaway', token = null, busy = false;
 
   const uuid = () => ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) =>
     (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
@@ -18,31 +19,77 @@
     return node;
   };
 
+  /** How many more of this product can be added, counting the ingredients the cart already uses. */
+  function room(p, items) {
+    if (p.stock !== null) return p.stock - (items[p.id] || 0);
+    const used = {};
+    Object.entries(items).forEach(([id, qty]) => {
+      Object.entries(find(id).recipe).forEach(([ing, q]) => { used[ing] = (used[ing] || 0) + q * qty; });
+    });
+    return Object.entries(p.recipe).reduce(
+      (min, [ing, q]) => Math.min(min, Math.floor(((data.ingredients[ing] || 0) - (used[ing] || 0)) / q)), Infinity);
+  }
+
+  /** Drops or trims lines that can no longer be made, e.g. after reloading or resuming. */
+  function fit(wanted) {
+    const result = {};
+    Object.entries(wanted).forEach(([id, qty]) => {
+      const p = find(id);
+      if (!p) return;
+      const allowed = Math.min(qty, room(p, result), 999);
+      if (allowed > 0) result[id] = allowed;
+    });
+    return result;
+  }
+
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ cart, token })); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ cart, notes, token }));
+      localStorage.setItem(HELD, JSON.stringify(held));
+    } catch (e) {}
   }
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      cart = saved.cart || {};
+      held = JSON.parse(localStorage.getItem(HELD) || '[]');
+      notes = saved.notes || {};
       token = saved.token || null;
-    } catch (e) {}
-    Object.keys(cart).forEach((id) => {
-      const p = find(id);
-      if (!p || p.stock === 0) delete cart[id];
-      else if (p.stock !== null) cart[id] = Math.min(cart[id], p.stock);
-    });
+      cart = fit(saved.cart || {});
+    } catch (e) { cart = {}; held = []; }
   }
 
   function change(id, delta) {
     if (busy) return;
     const p = find(id);
-    let qty = (cart[id] || 0) + delta;
-    if (p.stock !== null) qty = Math.min(qty, p.stock);
-    qty = Math.min(qty, 999);
-    if (qty <= 0) delete cart[id]; else cart[id] = qty;
+    const current = cart[id] || 0;
+    const qty = delta > 0 ? current + Math.max(0, Math.min(delta, room(p, cart), 999 - current)) : current + delta;
+    if (qty <= 0) { delete cart[id]; delete notes[id]; } else cart[id] = qty;
     token = null; // a changed cart is a new sale
     render();
+  }
+
+  function hold() {
+    if (busy || !Object.keys(cart).length) return;
+    held.push({ cart, notes, label: $('table_number').value || `#${held.length + 1}` });
+    cart = {}; notes = {}; token = null;
+    render();
+  }
+
+  function resume(index) {
+    if (busy) return;
+    if (Object.keys(cart).length) { window.alert(T.busyCart); return; }
+    const [order] = held.splice(index, 1);
+    cart = fit(order.cart); notes = order.notes; token = null;
+    render();
+  }
+
+  function renderHeld() {
+    $('held').replaceChildren(...held.map((order, i) => {
+      const b = el('button', 'btn', `▶ ${T.resume} ${order.label}`);
+      b.type = 'button';
+      b.onclick = () => resume(i);
+      return b;
+    }));
   }
 
   function totals() {
@@ -60,9 +107,10 @@
       .map((p) => {
         const b = el('button', 'product');
         b.type = 'button';
-        b.disabled = p.stock !== null && p.stock <= 0;
+        const left = room(p, cart);
+        b.disabled = left <= 0;
         b.append(el('span', 'ico', p.icon), el('b', '', p.name), el('span', 'price', `${money(p.price)} ${T.currency}`));
-        if (p.stock !== null) b.append(el('small', '', p.stock > 0 ? `${T.available}: ${p.stock}` : T.out));
+        if (left !== Infinity) b.append(el('small', '', left > 0 ? `${T.available}: ${left}` : T.out));
         b.onclick = () => change(p.id, 1);
         return b;
       }));
@@ -80,7 +128,12 @@
       minus.onclick = () => change(p.id, -1);
       plus.onclick = () => change(p.id, 1);
       controls.append(minus, el('span', '', qty), plus);
-      row.append(info, controls, el('b', 'num', money(p.price * qty)));
+      const note = el('input', 'line-note');
+      note.maxLength = 150;
+      note.placeholder = T.note;
+      note.value = notes[id] || '';
+      note.oninput = () => { notes[id] = note.value; token = null; save(); };
+      row.append(info, controls, el('b', 'num', money(p.price * qty)), note);
       return row;
     });
     $('lines').replaceChildren(...(rows.length ? rows : [el('p', 'muted center', T.empty)]));
@@ -98,7 +151,7 @@
     $('submit').disabled = busy || !Object.keys(cart).length || t.discount > t.subtotal;
   }
 
-  function render() { renderProducts(); renderCart(); save(); }
+  function render() { renderProducts(); renderCart(); renderHeld(); save(); }
 
   async function checkout() {
     if ($('submit').disabled) return;
@@ -115,7 +168,10 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': data.csrf },
         body: JSON.stringify({
           token,
-          items: Object.entries(cart).map(([id, quantity]) => ({ id: Number(id), quantity })),
+          items: Object.entries(cart).map(([id, quantity]) => ({ id: Number(id), quantity, note: notes[id] || null })),
+          order_type: orderType,
+          table_number: orderType === 'dine_in' ? $('table_number').value || null : null,
+          note: $('note').value || null,
           discount: $('discount').value || 0,
           paid: method === 'cash' ? $('paid').value : null,
           payment_method: method,
@@ -128,14 +184,20 @@
         if (response.status === 419 || response.status === 401) throw new Error(T.expired);
         throw new Error(Object.values(body.errors || {}).flat().join(' — ') || T.failed);
       }
-      Object.entries(cart).forEach(([id, q]) => { const p = find(id); if (p.stock !== null) p.stock -= q; });
+      Object.entries(cart).forEach(([id, q]) => {
+        const p = find(id);
+        if (p.stock !== null) p.stock -= q;
+        Object.entries(p.recipe).forEach(([ing, used]) => { data.ingredients[ing] -= used * q; });
+      });
       cart = {};
+      notes = {};
       token = null;
-      ['discount', 'paid', 'customer_name', 'customer_phone'].forEach((id) => { $(id).value = ''; });
+      ['discount', 'paid', 'customer_name', 'customer_phone', 'table_number', 'note'].forEach((id) => { $(id).value = ''; });
       $('done-text').textContent = `${T.saved} ${body.number} — ${T.change}: ${money(body.change)}`;
       $('done-link').href = body.receipt_url;
+      $('ticket-link').href = `${body.receipt_url}?ticket=1&print=1`;
       $('done').hidden = false;
-      if (win) win.location = `${body.receipt_url}?print=1`;
+      if (win) win.location = `${body.receipt_url}?print=1${$('with_ticket').checked ? '&ticket=1' : ''}`;
     } catch (e) {
       if (win) win.close();
       $('error').textContent = e instanceof TypeError ? T.failed : e.message;
@@ -157,10 +219,19 @@
     document.querySelectorAll('[data-method]').forEach((x) => x.classList.toggle('on', x === b));
     renderTotals();
   }));
+  document.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => {
+    orderType = b.dataset.order;
+    token = null;
+    document.querySelectorAll('[data-order]').forEach((x) => x.classList.toggle('on', x === b));
+    $('table-box').hidden = orderType !== 'dine_in';
+  }));
+  try { $('with_ticket').checked = localStorage.getItem('amir-ticket') === '1'; } catch (e) {}
+  $('with_ticket').addEventListener('change', () => { try { localStorage.setItem('amir-ticket', $('with_ticket').checked ? '1' : '0'); } catch (e) {} });
+  $('hold').addEventListener('click', hold);
   $('search').addEventListener('input', renderProducts);
   ['discount', 'paid'].forEach((id) => $(id).addEventListener('input', renderTotals));
   $('submit').addEventListener('click', checkout);
-  $('clear').addEventListener('click', () => { if (!busy && confirm(T.confirmClear)) { cart = {}; token = null; render(); } });
+  $('clear').addEventListener('click', () => { if (!busy && confirm(T.confirmClear)) { cart = {}; notes = {}; token = null; render(); } });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'F2') { e.preventDefault(); $('search').focus(); }
     if (e.key === 'F9') { e.preventDefault(); checkout(); }

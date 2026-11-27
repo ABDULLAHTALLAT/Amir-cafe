@@ -22,6 +22,29 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function recipe()
+    {
+        return $this->hasMany(RecipeItem::class);
+    }
+
+    /** How many can be made now, or null when the product is not limited by stock. Needs recipe.ingredient loaded. */
+    public function available(): ?int
+    {
+        if ($this->recipe->isNotEmpty()) {
+            return (int) $this->recipe->min(fn (RecipeItem $r) => intdiv(max(0, $r->ingredient->stock), max(1, $r->quantity)));
+        }
+
+        return $this->track_stock ? $this->stock : null;
+    }
+
+    /** Cost of one unit in piasters: from the recipe when there is one. */
+    public function unitCost(): int
+    {
+        return $this->recipe->isNotEmpty()
+            ? (int) $this->recipe->sum(fn (RecipeItem $r) => $r->ingredient->costOf($r->quantity))
+            : $this->cost;
+    }
+
     public function movements()
     {
         return $this->hasMany(StockMovement::class);
