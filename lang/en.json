@@ -1,0 +1,8 @@
+{
+  "movement.opening": "Opening stock",
+  "movement.purchase": "Purchase",
+  "movement.sale": "Sale",
+  "movement.waste": "Waste",
+  "movement.count": "Stock count",
+  "movement.void": "Cancelled invoice"
+}

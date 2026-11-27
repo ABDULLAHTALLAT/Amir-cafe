@@ -1,0 +1,34 @@
+name: Test and build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite
+      - name: Install packages
+        run: composer install --no-interaction --prefer-dist
+      - name: Run tests
+        run: vendor/bin/phpunit
+      - name: Prepare full package (with vendor and .env)
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          cp .env.example .env
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amir-cafe-full
+          path: |
+            .
+            !.git
+            !.github
+          include-hidden-files: true

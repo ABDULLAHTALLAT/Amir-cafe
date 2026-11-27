@@ -1,0 +1,9 @@
+/vendor
+/node_modules
+.env
+.env.backup
+/database/*.sqlite
+/.phpunit.cache
+.phpunit.result.cache
+*.log
+*.zip
