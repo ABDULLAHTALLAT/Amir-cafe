@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class SettingController extends Controller
+{
+    public function edit()
+    {
+        return view('settings');
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->validate([
+            'name_ar' => 'required|string|max:80',
+            'name_en' => 'required|string|max:80',
+            'phone' => 'nullable|string|max:40',
+            'address' => 'nullable|string|max:200',
+            'footer' => 'nullable|string|max:200',
+            'tax_rate' => 'required|numeric|min:0|max:100',
+            'logo' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:2048',
+        ]);
+        unset($data['logo']);
+
+        if ($file = $request->file('logo')) {
+            $name = 'logo-'.Str::random(12).'.'.$file->guessExtension();
+            $file->move(public_path('uploads'), $name);
+            $data['logo'] = 'uploads/'.$name;
+        }
+
+        foreach ($data as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $value ?? '']);
+        }
+
+        return back()->with('ok', __('Saved successfully'));
+    }
+}
