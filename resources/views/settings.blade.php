@@ -1,0 +1,16 @@
+@extends('layouts.app')
+@section('title', __('Settings'))
+@section('content')
+<div class="head"><h1>{{ __('Settings') }}</h1></div>
+<form class="card" method="post" action="{{ route('settings.update') }}" enctype="multipart/form-data">
+    @csrf @method('put')
+    <div class="grid g2">
+        @foreach(['name_ar' => 'Arabic name', 'name_en' => 'English name', 'phone' => 'Phone number', 'address' => 'Address', 'footer' => 'Receipt footer message', 'tax_rate' => 'Tax rate %'] as $key => $label)
+            <div><label for="{{ $key }}">{{ __($label) }}</label><input id="{{ $key }}" name="{{ $key }}" value="{{ old($key, $shop[$key]) }}"></div>
+        @endforeach
+        <div><label for="logo">{{ __('Logo (PNG, JPG or WEBP up to 2MB)') }}</label><input id="logo" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp"></div>
+        <div><img src="{{ asset($shop['logo']) }}" alt="" style="max-height:90px"></div>
+    </div>
+    <p style="margin-top:16px"><button class="btn primary">{{ __('Save') }}</button></p>
+</form>
+@endsection
