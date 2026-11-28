@@ -151,6 +151,33 @@ class OperationsTest extends TestCase
         $this->delete('/expenses/'.Expense::firstOrFail()->id)->assertSessionHasErrors('expense');
     }
 
+    public function test_ledger_shows_actual_quantities_for_tea_milk_and_beans(): void
+    {
+        $tea = $this->bean('Tea bag');
+        $milk = $this->bean('Milk');
+        $beans = $this->bean('Espresso beans');
+        $this->sell([[$this->product('Tea with Milk'), 3], [$this->product('Latte Single'), 2]])->assertOk();
+        $this->post("/ingredients/{$milk->id}/adjust", ['type' => 'waste', 'quantity' => 0.5]);
+        // 60 L - 0.7 L sold - 0.5 L waste = 58.8 L expected, but only 58 L are really there.
+        $this->post("/ingredients/{$milk->id}/adjust", ['type' => 'count', 'quantity' => 58]);
+
+        $ledger = app(ReportService::class)->ingredientLedger(today(), today());
+
+        $this->assertSame([3, 997], [$ledger[$tea->id]['sold'], $ledger[$tea->id]['closing']]);
+        $this->assertSame(18, $ledger[$beans->id]['sold']);
+        $row = $ledger[$milk->id];
+        $this->assertSame([0, 60000, 700, 500, -800, 58000], [$row['opening'], $row['added'], $row['sold'], $row['waste'], $row['difference'], $row['closing']]);
+        $this->assertSame($milk->fresh()->stock, $row['closing']);
+
+        // On the next day, today's closing balance is the opening balance.
+        $next = app(ReportService::class)->ingredientLedger(today()->addDay(), today()->addDay());
+        $this->assertSame([58000, 58000, 0], [$next[$milk->id]['opening'], $next[$milk->id]['closing'], $next[$milk->id]['sold']]);
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale])->get('/ingredient-ledger')->assertOk();
+        }
+    }
+
     public function test_add_product_with_recipe(): void
     {
         $bean = $this->bean('Yemeni beans');
