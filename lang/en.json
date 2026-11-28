@@ -27,5 +27,7 @@
   "expense.water": "Water",
   "expense.maintenance": "Maintenance",
   "expense.supplies": "Supplies",
-  "expense.other": "Other"
+  "expense.other": "Other",
+  "size.single": "Single",
+  "size.double": "Double"
 }
