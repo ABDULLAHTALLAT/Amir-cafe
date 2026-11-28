@@ -10,7 +10,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        View::composer(['layouts.*', 'auth.*', 'pos', 'invoices.receipt', 'settings'], function ($view) {
+        View::composer(['layouts.*', 'auth.*', 'pos', 'invoices.receipt', 'settings', 'menu.*'], function ($view) {
             $view->with('shop', Setting::shop());
         });
     }

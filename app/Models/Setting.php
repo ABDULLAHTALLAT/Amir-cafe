@@ -6,14 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
 {
+    public const DEFAULT_LOGO = 'img/logo.jpg';
+
     public const DEFAULTS = [
-        'name_ar' => 'كافيه أمير',
-        'name_en' => 'Amir Cafe',
+        'name_ar' => 'أورورا',
+        'name_en' => 'AURORA',
         'phone' => '',
         'address' => '',
         'footer' => 'شكراً لزيارتكم - Thank you',
         'tax_rate' => '0',
-        'logo' => 'img/logo.svg',
+        'logo' => self::DEFAULT_LOGO,
+        'meta_description' => 'منيو أورورا: قهوة تركي وإسبريسو، مشروبات ساخنة وساقعة، عصائر فريش وحلويات. AURORA café menu.',
+        'menu_url' => '',
+        'shifts_enabled' => '0',
     ];
 
     protected $primaryKey = 'key';
@@ -30,6 +35,15 @@ class Setting extends Model
     {
         $shop = array_merge(self::DEFAULTS, self::query()->pluck('value', 'key')->map(fn ($v) => (string) $v)->all());
         $shop['name'] = app()->getLocale() === 'ar' ? $shop['name_ar'] : $shop['name_en'];
+
+        // The old default logo file no longer exists.
+        if ($shop['logo'] === 'img/logo.svg') {
+            $shop['logo'] = self::DEFAULT_LOGO;
+        }
+        $isDefault = $shop['logo'] === self::DEFAULT_LOGO;
+        $shop['mark'] = $isDefault ? 'img/logo-mark.png' : $shop['logo'];
+        // Thermal printers need black on white.
+        $shop['print_logo'] = $isDefault ? 'img/logo-print.png' : $shop['logo'];
 
         return $shop;
     }
