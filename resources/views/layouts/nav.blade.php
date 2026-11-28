@@ -1,7 +1,7 @@
 @php
     $groups = auth()->user()->isAdmin() ? [
         'Sales' => [['dashboard', '📊', 'Dashboard'], ['pos', '🧾', 'Cashier'], ['invoices.index', '📁', 'Invoices'], ['shifts.index', '🕒', 'Shifts']],
-        'Menu & stock' => [['products.index', '☕', 'Products'], ['ingredients.index', '🫘', 'Ingredients'], ['yield', '📐', 'Coffee yield'], ['inventory', '📦', 'Inventory']],
+        'Menu & stock' => [['products.index', '☕', 'Products'], ['ingredients.index', '🫘', 'Ingredients'], ['yield', '📐', 'Coffee yield'], ['ledger', '⚖️', 'Actual stock count'], ['inventory', '📦', 'Inventory']],
         'Money' => [['purchases.index', '🚚', 'Purchases'], ['suppliers.index', '🤝', 'Suppliers'], ['expenses.index', '💸', 'Expenses'], ['reports', '📈', 'Reports']],
         'System' => [['users.index', '👥', 'Users'], ['settings', '⚙️', 'Settings']],
     ] : ['Sales' => [['pos', '🧾', 'Cashier'], ['invoices.index', '📁', 'Invoices'], ['shifts.index', '🕒', 'Shifts']]];
