@@ -16,6 +16,7 @@ class ExpenseController extends Controller
 
         return view('expenses', [
             'from' => $from, 'to' => $to,
+            'shiftsEnabled' => Shift::enabled(),
             'sum' => (int) (clone $query)->sum('amount'),
             'expenses' => $query->with('user')->orderByDesc('spent_at')->orderByDesc('id')->paginate(30)->withQueryString(),
         ]);
@@ -29,8 +30,9 @@ class ExpenseController extends Controller
             'spent_at' => 'required|date|before_or_equal:today',
             'note' => 'nullable|string|max:200',
         ]);
-        $shift = $request->boolean('from_drawer') ? Shift::openFor($request->user()->id) : null;
-        if ($request->boolean('from_drawer') && ! $shift) {
+        $fromDrawer = Shift::enabled() && $request->boolean('from_drawer');
+        $shift = $fromDrawer ? Shift::openFor($request->user()->id) : null;
+        if ($fromDrawer && ! $shift) {
             return back()->withErrors(['from_drawer' => __('Open a shift first to pay from the drawer')])->withInput();
         }
         Expense::create(array_merge($data, [

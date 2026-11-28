@@ -92,7 +92,7 @@ class SaleService
             'tax_rate' => $taxRate, 'tax' => $tax, 'total' => $total,
             'paid' => $paid, 'change_due' => $paid - $total,
             'status' => 'paid',
-            'shift_id' => Shift::openFor($cashier->id)?->id,
+            'shift_id' => Shift::enabled() ? Shift::openFor($cashier->id)?->id : null,
             'order_type' => $data['order_type'] ?? 'takeaway',
             'table_number' => $data['table_number'] ?? null,
             'note' => $data['note'] ?? null,

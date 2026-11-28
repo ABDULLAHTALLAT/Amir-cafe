@@ -21,7 +21,7 @@ class PosController extends Controller
         $products = Product::with('recipe.ingredient')->where('is_active', true)->orderBy('category_id')->orderBy('id')->get()
             ->map(fn (Product $p) => [
                 'id' => $p->id, 'category' => $p->category_id, 'name' => $p->name,
-                'search' => mb_strtolower($p->name_ar.' '.$p->name_en), 'icon' => $p->icon,
+                'search' => mb_strtolower($p->name_ar.' '.$p->name_en), 'image' => $p->imageUrl(),
                 'price' => $p->price,
                 'stock' => $p->recipe->isEmpty() && $p->track_stock ? $p->stock : null,
                 'recipe' => (object) $p->recipe->pluck('quantity', 'ingredient_id')->all(),
@@ -31,7 +31,7 @@ class PosController extends Controller
             'categories' => Category::orderBy('id')->get(),
             'products' => $products,
             'ingredients' => (object) Ingredient::pluck('stock', 'id')->all(),
-            'shift' => Shift::openFor(auth()->id()),
+            'shiftMissing' => Shift::enabled() && ! Shift::openFor(auth()->id()),
         ]);
     }
 

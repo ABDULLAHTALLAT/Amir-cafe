@@ -8,7 +8,7 @@
     <input type="number" name="amount" min="0.01" step="0.01" required placeholder="{{ __('Amount') }}" value="{{ old('amount') }}">
     <input type="date" name="spent_at" required value="{{ old('spent_at', today()->toDateString()) }}" aria-label="{{ __('Date') }}">
     <input name="note" maxlength="200" placeholder="{{ __('Note') }}" value="{{ old('note') }}">
-    <span class="check"><input id="from_drawer" type="checkbox" name="from_drawer" value="1"><label for="from_drawer">{{ __('Paid from the cash drawer') }}</label></span>
+    @if($shiftsEnabled)<span class="check"><input id="from_drawer" type="checkbox" name="from_drawer" value="1"><label for="from_drawer">{{ __('Paid from the cash drawer') }}</label></span>@endif
     <button class="btn primary">{{ __('Add') }}</button>
 </form>
 <x-range :from="$from" :to="$to" />

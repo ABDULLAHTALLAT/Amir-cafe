@@ -16,6 +16,7 @@ class ShiftController extends Controller
 
         return view('shifts', [
             'current' => Shift::openFor($user->id),
+            'enabled' => Shift::enabled(),
             'shifts' => Shift::with('user')->when(! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))->latest('id')->paginate(20),
         ]);
     }
@@ -39,7 +40,8 @@ class ShiftController extends Controller
         DB::transaction(function () use ($request, $data) {
             $shift = Shift::where('open_key', $request->user()->id)->lockForUpdate()->firstOrFail();
             $shift->update([
-                'expected_cash' => $shift->expectedNow(),
+                // While shifts are switched off nothing is linked to them, so there is no expected amount.
+                'expected_cash' => Shift::enabled() ? $shift->expectedNow() : null,
                 'counted_cash' => Money::toCents($data['counted_cash']),
                 'note' => $data['note'] ?? null,
                 'closed_at' => now(),

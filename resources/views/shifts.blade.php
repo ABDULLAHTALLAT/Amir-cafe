@@ -3,6 +3,7 @@
 @section('content')
 @php($m = fn ($v) => App\Support\Money::format((int) $v))
 <div class="head"><h1>{{ __('Shifts') }}</h1></div>
+@unless($enabled)<div class="alert warn">{{ __('Shifts are switched off: they are only a record and do not affect sales, expenses or reports. You can switch them on in Settings.') }}</div>@endunless
 @if($current)
     <div class="card">
         <h2>{{ __('Your shift is open since') }} {{ $current->created_at->format('Y-m-d h:i A') }}</h2>
@@ -27,7 +28,7 @@
     @foreach($shifts as $s)
         <tr><td>{{ $s->user->name }}</td><td class="num">{{ $s->created_at->format('m-d H:i') }}</td><td class="num">{{ $s->closed_at?->format('m-d H:i') ?? '—' }}</td><td class="num">{{ $m($s->opening_cash) }}</td>
             @if($s->closed_at)
-                <td class="num">{{ $m($s->expected_cash) }}</td><td class="num">{{ $m($s->counted_cash) }}</td><td><span @class(['badge', 'bad' => $s->counted_cash !== $s->expected_cash]) dir="ltr">{{ $m($s->counted_cash - $s->expected_cash) }}</span></td>
+                <td class="num">{{ $s->expected_cash === null ? '—' : $m($s->expected_cash) }}</td><td class="num">{{ $m($s->counted_cash) }}</td><td>@if($s->expected_cash === null) — @else<span @class(['badge', 'bad' => $s->counted_cash !== $s->expected_cash]) dir="ltr">{{ $m($s->counted_cash - $s->expected_cash) }}</span>@endif</td>
             @else
                 <td colspan="3"><span class="badge">{{ __('Open') }}</span></td>
             @endif

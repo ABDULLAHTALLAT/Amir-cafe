@@ -36,7 +36,7 @@ class DashboardController extends Controller
             'lowIngredients' => Ingredient::lowStock()->orderBy('stock')->limit(10)->get(),
             'low' => Product::lowStock()->orderBy('stock')->limit(10)->get(),
             'recent' => Invoice::latest('id')->limit(8)->get(),
-            'openShifts' => Shift::with('user')->whereNotNull('open_key')->get(),
+            'openShifts' => Shift::enabled() ? Shift::with('user')->whereNotNull('open_key')->get() : null,
         ]);
     }
 }

@@ -28,6 +28,12 @@ class Shift extends Model
         return $this->hasMany(Expense::class);
     }
 
+    /** Off by default: shifts are only a record and change nothing else until switched on in Settings. */
+    public static function enabled(): bool
+    {
+        return Setting::shop()['shifts_enabled'] === '1';
+    }
+
     public static function openFor(int $userId): ?self
     {
         return self::where('open_key', $userId)->first();
