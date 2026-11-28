@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'name_ar', 'name_en', 'icon', 'price', 'cost', 'track_stock', 'stock', 'low_stock_at', 'is_active'];
+    protected $fillable = ['category_id', 'name_ar', 'name_en', 'icon', 'price', 'cost', 'track_stock', 'stock', 'low_stock_at', 'is_active', 'image'];
 
     protected function casts(): array
     {
@@ -15,6 +16,19 @@ class Product extends Model
             'price' => 'integer', 'cost' => 'integer', 'stock' => 'integer', 'low_stock_at' => 'integer',
             'track_stock' => 'boolean', 'is_active' => 'boolean',
         ];
+    }
+
+    /** The picture shipped with the project for a sample product, if there is one. */
+    public static function sampleImage(string $nameEn): ?string
+    {
+        $path = 'img/products/'.Str::slug($nameEn).'.webp';
+
+        return is_file(public_path($path)) ? $path : null;
+    }
+
+    public function imageUrl(): string
+    {
+        return asset($this->image ?: 'img/products/placeholder.webp');
     }
 
     public function category()
