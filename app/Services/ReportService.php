@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Expense;
+use App\Models\Ingredient;
 use App\Models\IngredientMovement;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -92,6 +93,43 @@ class ReportService
             ->whereIn('invoice_items.invoice_id', $this->invoices($from, $to)->select('id'))
             ->selectRaw('ingredient_id, sum(invoice_item_ingredients.quantity) as used')
             ->groupBy('ingredient_id')->pluck('used', 'ingredient_id');
+    }
+
+    /**
+     * Actual movement of every ingredient in the period, in grams, millilitres or pieces.
+     * opening + added - sold - waste + count difference = closing.
+     * Cancelled invoices are netted out of "sold". Keyed by ingredient id.
+     */
+    public function ingredientLedger(Carbon $from, Carbon $to): array
+    {
+        $start = $from->copy()->startOfDay();
+        $opening = IngredientMovement::where('created_at', '<', $start)
+            ->selectRaw('ingredient_id, sum(quantity) as quantity')
+            ->groupBy('ingredient_id')->pluck('quantity', 'ingredient_id');
+        $moves = IngredientMovement::whereBetween('created_at', [$start, $to->copy()->endOfDay()])
+            ->selectRaw('ingredient_id, type, sum(quantity) as quantity, sum(value) as amount')
+            ->groupBy('ingredient_id', 'type')->get()->groupBy('ingredient_id');
+
+        $ledger = [];
+        foreach (Ingredient::orderBy('kind')->orderBy('id')->get() as $ingredient) {
+            $rows = ($moves[$ingredient->id] ?? collect())->keyBy('type');
+            $sum = fn (array $types, string $field = 'quantity') => (int) collect($types)->sum(fn ($type) => $rows[$type]->{$field} ?? 0);
+            $line = [
+                'ingredient' => $ingredient,
+                'opening' => (int) ($opening[$ingredient->id] ?? 0),
+                'added' => $sum(['opening', 'purchase']),
+                'sold' => -$sum(['sale', 'void']),
+                'waste' => -$sum(['waste']),
+                'difference' => $sum(['count']),
+                'sold_value' => -$sum(['sale', 'void'], 'amount'),
+                'waste_value' => -$sum(['waste'], 'amount'),
+                'difference_value' => $sum(['count'], 'amount'),
+            ];
+            $line['closing'] = $line['opening'] + $line['added'] - $line['sold'] - $line['waste'] + $line['difference'];
+            $ledger[$ingredient->id] = $line;
+        }
+
+        return $ledger;
     }
 
     /** Cups sold per product id. */
