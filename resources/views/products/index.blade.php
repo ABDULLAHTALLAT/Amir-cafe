@@ -8,7 +8,7 @@
         <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th>{{ __('Price') }}</th><th>{{ __('Cost') }}</th><th>{{ __('Stock') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
         @foreach($products as $p)
             <tr>
-                <td>{{ $p->icon }} <b>{{ $p->name }}</b></td><td>{{ $p->category->name }}</td>
+                <td><div class="named"><img class="thumb" src="{{ $p->imageUrl() }}" alt="" loading="lazy"><b>{{ $p->name }}</b></div></td><td>{{ $p->category->name }}</td>
                 <td class="num">{{ App\Support\Money::format($p->price) }}</td><td class="num">{{ App\Support\Money::format($p->unitCost()) }}</td>
                 <td>{{ $p->available() ?? '∞' }} @if($p->recipe->isNotEmpty())<small class="muted">{{ __('cups') }}</small>@endif</td>
                 <td><span @class(['badge', 'bad' => ! $p->is_active])>{{ __($p->is_active ? 'Active' : 'Hidden') }}</span></td>

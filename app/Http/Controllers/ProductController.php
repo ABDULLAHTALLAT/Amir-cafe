@@ -10,6 +10,8 @@ use App\Services\StockService;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -40,6 +42,9 @@ class ProductController extends Controller
         $request->validate(['opening_stock' => 'nullable|integer|min:0|max:1000000']);
         $opening = $request->integer('opening_stock');
 
+        if ($image = $this->uploadImage($request)) {
+            $data['image'] = $image;
+        }
         DB::transaction(function () use ($data, $recipe, $opening, $stock, $request) {
             $product = Product::create(array_merge($data, $recipe ? ['track_stock' => false] : [], ['stock' => 0]));
             $product->recipe()->createMany($recipe);
@@ -64,11 +69,18 @@ class ProductController extends Controller
     {
         $data = $this->validated($request);
         $recipe = $this->recipe($request);
+        $old = $product->image;
+        if ($image = $this->uploadImage($request)) {
+            $data['image'] = $image;
+        }
         DB::transaction(function () use ($product, $data, $recipe) {
             $product->update(array_merge($data, $recipe ? ['track_stock' => false] : []));
             $product->recipe()->delete();
             $product->recipe()->createMany($recipe);
         });
+        if ($image) {
+            $this->deleteUpload($old);
+        }
 
         return redirect()->route('products.index')->with('ok', __('Saved successfully'));
     }
@@ -82,6 +94,7 @@ class ProductController extends Controller
             return back()->with('ok', __('Product has sales, so it was hidden instead of deleted'));
         }
         $product->delete();
+        $this->deleteUpload($product->image);
 
         return back()->with('ok', __('Deleted'));
     }
@@ -126,6 +139,26 @@ class ProductController extends Controller
         return back()->with('ok', __('Stock updated'));
     }
 
+    private function uploadImage(Request $request): ?string
+    {
+        $request->validate(['image' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:3072']);
+        if (! $file = $request->file('image')) {
+            return null;
+        }
+        $name = Str::random(24).'.'.$file->guessExtension();
+        $file->move(public_path('uploads/products'), $name);
+
+        return 'uploads/products/'.$name;
+    }
+
+    /** Only uploaded files are removed; the sample pictures stay. */
+    private function deleteUpload(?string $path): void
+    {
+        if ($path && str_starts_with($path, 'uploads/products/')) {
+            File::delete(public_path($path));
+        }
+    }
+
     /** @return array<int, array{ingredient_id: int, quantity: int}> */
     private function recipe(Request $request): array
     {
@@ -149,11 +182,15 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name_ar' => 'required|string|max:100',
             'name_en' => 'required|string|max:100',
-            'icon' => 'required|string|max:8',
+            'icon' => 'nullable|string|max:8',
             'price' => 'required|numeric|min:0|max:1000000',
             'cost' => 'nullable|numeric|min:0|max:1000000',
             'low_stock_at' => 'required|integer|min:0|max:1000000',
         ]);
+
+        if (empty($data['icon'])) {
+            unset($data['icon']);
+        }
 
         return array_merge($data, [
             'price' => Money::toCents($data['price']),
