@@ -39,6 +39,12 @@ jobs:
           php artisan serve --port=8000 > /dev/null 2>&1 &
           sleep 3
           curl --fail --silent --show-error http://127.0.0.1:8000/setup > /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8000/menu > menu.html
+          grep -q 'meta name="description"' menu.html
+          echo "Menu items that can be chosen: $(grep -o 'data-add=' menu.html | wc -l)"
+          test "$(grep -o 'data-add=' menu.html | wc -l)" -ge 90
+          for image in $(grep -o 'img/products/[a-z0-9-]*\.webp' menu.html | sort -u); do curl --fail --silent --show-error "http://127.0.0.1:8000/$image" > /dev/null; done
+          rm menu.html
           curl --fail --silent --show-error http://127.0.0.1:8000/fonts/cairo-arabic-400-normal.woff2 > /dev/null
       - name: Prepare full package (with vendor and .env)
         run: |
