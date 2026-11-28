@@ -11,6 +11,8 @@
         <div><label for="logo">{{ __('Logo (PNG, JPG or WEBP up to 2MB)') }}</label><input id="logo" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp"></div>
         <div><img src="{{ asset($shop['logo']) }}" alt="" style="max-height:90px"></div>
     </div>
+    <div class="field" style="margin-top:14px"><label for="meta_description">{{ __('Meta description (search engines and link previews)') }}</label><textarea id="meta_description" name="meta_description" maxlength="200" rows="3">{{ old('meta_description', $shop['meta_description']) }}</textarea></div>
+    <div class="check"><input id="shifts_enabled" type="checkbox" name="shifts_enabled" value="1" @checked($shop['shifts_enabled'] === '1')><label for="shifts_enabled">{{ __('Link sales and drawer expenses to shifts') }}</label></div>
     <p style="margin-top:16px"><button class="btn primary">{{ __('Save') }}</button></p>
 </form>
 @endsection

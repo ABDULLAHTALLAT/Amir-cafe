@@ -22,9 +22,11 @@ class SettingController extends Controller
             'address' => 'nullable|string|max:200',
             'footer' => 'nullable|string|max:200',
             'tax_rate' => 'required|numeric|min:0|max:100',
+            'meta_description' => 'nullable|string|max:200',
             'logo' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:2048',
         ]);
         unset($data['logo']);
+        $data['shifts_enabled'] = $request->boolean('shifts_enabled') ? '1' : '0';
 
         if ($file = $request->file('logo')) {
             $name = 'logo-'.Str::random(12).'.'.$file->guessExtension();
