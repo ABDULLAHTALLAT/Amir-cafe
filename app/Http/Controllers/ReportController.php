@@ -24,6 +24,14 @@ class ReportController extends Controller
         ]);
     }
 
+    /** Actual quantities of every ingredient: tea, beans, milk and the rest. */
+    public function ingredients(Request $request, ReportService $reports)
+    {
+        [$from, $to] = self::range($request);
+
+        return view('ledger', ['from' => $from, 'to' => $to, 'ledger' => $reports->ingredientLedger($from, $to)]);
+    }
+
     /** Date range from the request, defaulting to the current month. */
     public static function range(Request $request): array
     {

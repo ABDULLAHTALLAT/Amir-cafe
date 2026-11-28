@@ -47,6 +47,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('admin')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/ingredient-ledger', [ReportController::class, 'ingredients'])->name('ledger');
         Route::get('/coffee-yield', [CoffeeYieldController::class, 'index'])->name('yield');
 
         Route::resource('ingredients', IngredientController::class)->except(['show']);
