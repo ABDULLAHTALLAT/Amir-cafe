@@ -3,6 +3,7 @@
 @section('content')
 <div class="head"><h1>🫘 {{ __('Coffee yield: cups per bean') }}</h1></div>
 <x-range :from="$from" :to="$to" />
+<div class="alert warn">{{ __('These numbers are theoretical, from the recipes. For the real number including waste, follow a bag in') }} <a href="{{ route('batches.index') }}"><u>{{ __('Bean bags') }}</u></a>.</div>
 <div class="card row">
     <label for="kilos" style="margin:0">{{ __('Calculator: weight in kg') }}</label>
     <input id="kilos" type="number" min="0" step="0.25" value="1">
