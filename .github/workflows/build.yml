@@ -1,0 +1,56 @@
+name: Test and build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql
+      - name: Install packages
+        run: composer install --no-interaction --prefer-dist
+      - name: Run tests on MySQL
+        run: |
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE amir_cafe_test CHARACTER SET utf8mb4"
+          vendor/bin/phpunit
+      - name: Check a fresh install (creates the database and seeds it)
+        run: |
+          ./setup.sh
+          php artisan db:seed --force
+          mysql -h 127.0.0.1 -u root amir_cafe -e "SELECT COUNT(*) AS products FROM products; SELECT COUNT(*) AS ingredients FROM ingredients"
+          php artisan serve --port=8000 > /dev/null 2>&1 &
+          sleep 3
+          curl --fail --silent --show-error http://127.0.0.1:8000/setup > /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8000/fonts/cairo-arabic-400-normal.woff2 > /dev/null
+      - name: Prepare full package (with vendor and .env)
+        run: |
+          rm -f .env
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          cp .env.example .env
+          rm -f storage/logs/*.log storage/framework/sessions/[!.]* storage/framework/views/*.php bootstrap/cache/*.php
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amir-cafe-full
+          path: |
+            .
+            !.git
+            !.github
+          include-hidden-files: true
