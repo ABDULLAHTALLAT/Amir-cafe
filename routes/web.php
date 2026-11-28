@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MenuQrController;
+use App\Http\Controllers\BeanBatchController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ReportController;
@@ -22,6 +25,9 @@ Route::get('/lang/{locale}', function (string $locale) {
 
     return back();
 })->name('lang');
+
+// Public: customers open this on their phones.
+Route::get('/menu', [MenuController::class, 'index'])->name('menu');
 
 Route::middleware('guest')->group(function () {
     Route::get('/setup', [AuthController::class, 'showSetup'])->name('setup');
@@ -47,6 +53,11 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('admin')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/bean-bags', [BeanBatchController::class, 'index'])->name('batches.index');
+        Route::post('/bean-bags', [BeanBatchController::class, 'store'])->name('batches.store');
+        Route::post('/bean-bags/{batch}/close', [BeanBatchController::class, 'close'])->name('batches.close');
+        Route::get('/menu-qr', [MenuQrController::class, 'edit'])->name('qr');
+        Route::put('/menu-qr', [MenuQrController::class, 'update'])->name('qr.update');
         Route::get('/ingredient-ledger', [ReportController::class, 'ingredients'])->name('ledger');
         Route::get('/coffee-yield', [CoffeeYieldController::class, 'index'])->name('yield');
 
