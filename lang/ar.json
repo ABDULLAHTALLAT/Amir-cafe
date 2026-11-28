@@ -256,5 +256,15 @@
   "Close shift": "قفل الوردية",
   "Expected cash": "المفروض في الدرج",
   "Difference": "الفرق",
-  "Open": "مفتوحة"
+  "Open": "مفتوحة",
+  "Actual stock count": "الجرد الفعلي",
+  "Cost of ingredients sold": "تكلفة الخامات المباعة",
+  "Count difference value": "قيمة فرق الجرد",
+  "A negative number is a shortage": "الرقم السالب معناه عجز",
+  "Opening balance": "رصيد أول الفترة",
+  "Added": "الداخل",
+  "Used in sales": "المستهلك في البيع",
+  "Count difference": "فرق الجرد",
+  "Closing balance": "رصيد آخر الفترة",
+  "To find the real difference, weigh what you have and enter it in Ingredients as a stock count.": "عشان تعرف الفرق الحقيقي، اوزن الموجود عندك وسجّله من شاشة الخامات كجرد."
 }
