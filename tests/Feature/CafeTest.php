@@ -150,7 +150,7 @@ class CafeTest extends TestCase
         $this->actingAs($this->user('cashier', 'sara'));
         $this->get('/pos')->assertOk();
         $this->get('/shifts')->assertOk();
-        foreach (['/dashboard', '/products', '/inventory', '/users', '/settings', '/reports/export', '/reports', '/coffee-yield', '/ingredient-ledger', '/ingredients', '/suppliers', '/purchases', '/expenses'] as $url) {
+        foreach (['/dashboard', '/products', '/inventory', '/users', '/settings', '/reports/export', '/reports', '/coffee-yield', '/ingredient-ledger', '/bean-bags', '/menu-qr', '/ingredients', '/suppliers', '/purchases', '/expenses'] as $url) {
             $this->get($url)->assertForbidden();
         }
         $this->get("/invoices/{$invoice->id}")->assertForbidden();

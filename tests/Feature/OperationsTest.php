@@ -7,6 +7,7 @@ use App\Models\Ingredient;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Models\Setting;
 use App\Models\Shift;
 use App\Models\Supplier;
 use App\Models\User;
@@ -137,6 +138,7 @@ class OperationsTest extends TestCase
 
     public function test_shift_expected_cash_counts_cash_sales_and_drawer_expenses(): void
     {
+        Setting::create(['key' => 'shifts_enabled', 'value' => '1']);
         $this->post('/shifts/open', ['opening_cash' => 200]);
         $this->post('/shifts/open', ['opening_cash' => 50])->assertSessionHasErrors('shift');
         $water = $this->product('Small Water');
