@@ -67,7 +67,7 @@
         <h2>⚠️ {{ __('Low stock') }}</h2>
         <table>
             @forelse($low as $p)
-                <tr><td>{{ $p->icon }} {{ $p->name }}</td><td><span class="badge bad">{{ $p->stock }}</span></td></tr>
+                <tr><td><div class="named"><img class="thumb" src="{{ $p->imageUrl() }}" alt="">{{ $p->name }}</div></td><td><span class="badge bad">{{ $p->stock }}</span></td></tr>
             @empty
                 <tr><td class="muted">{{ __('All stock levels are good') }}</td></tr>
             @endforelse
@@ -76,6 +76,7 @@
     <div class="card">
         <h2>{{ __("Today's payments") }}</h2>
         <table>@foreach(['cash' => 'Cash', 'card' => 'Card', 'wallet' => 'Wallet'] as $key => $label)<tr><td>{{ __($label) }}</td><td class="num">{{ $m($payments[$key] ?? 0) }}</td></tr>@endforeach</table>
+        @if($openShifts !== null)
         <h2 style="margin-top:16px">🕒 {{ __('Open shifts') }}</h2>
         <table>
             @forelse($openShifts as $s)
@@ -84,6 +85,7 @@
                 <tr><td class="muted">{{ __('No open shifts') }}</td></tr>
             @endforelse
         </table>
+        @endif
     </div>
 </div>
 <div class="card" style="margin-top:16px">

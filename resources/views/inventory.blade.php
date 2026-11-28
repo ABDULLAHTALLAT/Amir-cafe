@@ -6,7 +6,7 @@
     <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Stock') }}</th><th>{{ __('Stock movement') }}</th></tr></thead>
     @foreach($products as $p)
         <tr>
-            <td>{{ $p->icon }} <b>{{ $p->name }}</b></td>
+            <td><div class="named"><img class="thumb" src="{{ $p->imageUrl() }}" alt="" loading="lazy"><b>{{ $p->name }}</b></div></td>
             <td><span @class(['badge', 'bad' => $p->stock <= $p->low_stock_at])>{{ $p->stock }}</span></td>
             <td><form class="row" method="post" action="{{ route('inventory.adjust', $p) }}">
                 @csrf

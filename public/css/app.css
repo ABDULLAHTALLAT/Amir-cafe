@@ -1,11 +1,11 @@
-:root{--bg:#f6f1ea;--card:#fff;--ink:#241a14;--muted:#76685d;--line:#e9dfd3;--brand:#2b1a12;--accent:#b86b2b;--accent-soft:#f7e9da;--ok:#1f7a4d;--ok-soft:#e3f3ea;--bad:#b3382c;--bad-soft:#fbe8e5;--radius:16px;--shadow:0 1px 2px rgba(43,26,18,.05),0 8px 24px rgba(43,26,18,.06)}
+:root{--bg:#f3f5f8;--card:#fff;--ink:#131722;--muted:#626b7d;--line:#e2e6ee;--brand:#0a0c11;--accent:#0b7a68;--accent-soft:#e0f5ef;--ok:#1f7a4d;--ok-soft:#e3f3ea;--bad:#b3382c;--bad-soft:#fbe8e5;--radius:16px;--shadow:0 1px 2px rgba(10,12,17,.05),0 8px 24px rgba(10,12,17,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-.side{background:var(--brand);color:#f3e3cf;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.side{background:var(--brand);color:#e8edf7;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:18px}
 .brand img{width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff}
 .side nav{display:flex;flex-direction:column;gap:4px}
@@ -29,7 +29,7 @@ h2{font-size:16px;font-weight:700;margin-bottom:12px}
 .stat b{font-size:26px;font-weight:800;display:block;font-variant-numeric:tabular-nums}
 .bars{display:flex;align-items:flex-end;gap:10px;height:200px}
 .bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--muted);gap:4px}
-.bars i{display:block;width:100%;max-width:46px;background:linear-gradient(var(--accent),#8a4a1a);border-radius:8px 8px 2px 2px;min-height:3px}
+.bars i{display:block;width:100%;max-width:46px;background:linear-gradient(#25c7c0,#5b3bc4);border-radius:8px 8px 2px 2px;min-height:3px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:start;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -51,11 +51,11 @@ label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bot
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>input,.row>select{width:auto;flex:1;min-width:120px}
 .alert{padding:12px 16px;border-radius:12px;margin-bottom:14px;background:var(--ok-soft);color:var(--ok);font-weight:600}
-.alert.warn{background:var(--accent-soft);color:#7a4312}
+.alert.warn{background:var(--accent-soft);color:#07584b}
 .alert.bad{background:var(--bad-soft);color:var(--bad)}
 .muted{color:var(--muted)}
 .pager{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 30% 20%,#5a3724,#1c100a 70%)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 25% 15%,#0f4a40,transparent 45%),radial-gradient(circle at 80% 85%,#33205e,transparent 45%),#0a0c11}
 .auth .card{width:100%;max-width:400px;padding:28px}
 .auth .logo{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 10px}
 .center{text-align:center}
@@ -104,3 +104,16 @@ details summary{cursor:pointer;font-weight:700;color:var(--muted);margin-bottom:
 @media(max-width:1100px){.g3{grid-template-columns:1fr}}
 @media(max-width:860px){.side .group{display:none}.side nav{padding-bottom:4px}}
 @media print{.side,form,.head .btn{display:none!important}.app{display:block}.card{box-shadow:none;break-inside:avoid}}
+
+/* Pictures */
+.product{padding:8px 8px 12px}
+.product .photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:6px;background:#eef0f4}
+.thumb{width:48px;height:40px;object-fit:cover;border-radius:8px;flex:none}
+.thumb.large{width:96px;height:76px}
+.named{display:flex;align-items:center;gap:10px}
+.side .brand img{background:#0a0c11}
+textarea{resize:vertical}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.figures div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.figures small{display:block;color:var(--muted)}
+.figures b{font-size:19px}

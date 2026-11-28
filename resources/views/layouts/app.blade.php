@@ -4,14 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') — {{ $shop['name'] }}</title>
-    <link rel="icon" href="{{ asset($shop['logo']) }}">
+    <meta name="description" content="{{ $shop['meta_description'] }}">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0a0c11">
+    <link rel="icon" href="{{ asset($shop['mark']) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
 <div class="app">
     <aside class="side">
-        <div class="brand"><img src="{{ asset($shop['logo']) }}" alt=""><span>{{ $shop['name'] }}</span></div>
+        <div class="brand"><img src="{{ asset($shop['mark']) }}" alt=""><span>{{ $shop['name'] }}</span></div>
         <nav>
             @include('layouts.nav')
         </nav>

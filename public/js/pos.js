@@ -109,7 +109,11 @@
         b.type = 'button';
         const left = room(p, cart);
         b.disabled = left <= 0;
-        b.append(el('span', 'ico', p.icon), el('b', '', p.name), el('span', 'price', `${money(p.price)} ${T.currency}`));
+        const photo = el('img', 'photo');
+        photo.src = p.image;
+        photo.alt = '';
+        photo.loading = 'lazy';
+        b.append(photo, el('b', '', p.name), el('span', 'price', `${money(p.price)} ${T.currency}`));
         if (left !== Infinity) b.append(el('small', '', left > 0 ? `${T.available}: ${left}` : T.out));
         b.onclick = () => change(p.id, 1);
         return b;

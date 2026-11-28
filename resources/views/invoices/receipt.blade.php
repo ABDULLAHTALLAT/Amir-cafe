@@ -10,7 +10,7 @@
     body{font-family:'Cairo',Tahoma,Arial,sans-serif;color:#000;background:#eee;font-size:12px;line-height:1.55}
     .paper{width:80mm;background:#fff;margin:12px auto;padding:5mm 4mm}
     .c{text-align:center}
-    .logo{width:24mm;height:24mm;object-fit:contain}
+    .logo{width:30mm;height:30mm;object-fit:contain}
     h1{font-size:17px}
     hr{border:0;border-top:1px dashed #000;margin:6px 0}
     table{width:100%;border-collapse:collapse}
@@ -29,7 +29,7 @@
 @php($m = fn ($v) => App\Support\Money::format($v))
 <div class="paper">
     <div class="c">
-        <img class="logo" src="{{ asset($shop['logo']) }}" alt="">
+        <img class="logo" src="{{ asset($shop['print_logo']) }}" alt="">
         <h1>{{ $shop['name'] }}</h1>
         @if($shop['address'])<div>{{ $shop['address'] }}</div>@endif
         @if($shop['phone'])<div dir="ltr">{{ $shop['phone'] }}</div>@endif

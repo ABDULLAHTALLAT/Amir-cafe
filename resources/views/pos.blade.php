@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('Cashier'))
 @section('content')
-@unless($shift)<div class="alert warn">{{ __('No open shift. Sales will not count in a cash drawer.') }} <a href="{{ route('shifts.index') }}"><u>{{ __('Open shift') }}</u></a></div>@endunless
+@if($shiftMissing)<div class="alert warn">{{ __('No open shift. Sales will not count in a cash drawer.') }} <a href="{{ route('shifts.index') }}"><u>{{ __('Open shift') }}</u></a></div>@endif
 <div class="alert" id="done" role="status" hidden><span id="done-text"></span> — <a id="done-link" target="_blank" href="#"><u>{{ __('Open receipt') }}</u></a> · <a id="ticket-link" target="_blank" href="#"><u>{{ __('Preparation ticket') }}</u></a></div>
 <div class="pos">
     <section>
