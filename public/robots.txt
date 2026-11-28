@@ -1,2 +1,8 @@
 User-agent: *
+Allow: /menu
+Allow: /img/
+Allow: /css/
+Allow: /js/
+Allow: /fonts/
+Allow: /uploads/
 Disallow: /
