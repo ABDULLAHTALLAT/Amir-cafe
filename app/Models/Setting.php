@@ -19,6 +19,7 @@ class Setting extends Model
         'meta_description' => 'منيو أورورا: قهوة تركي وإسبريسو، مشروبات ساخنة وساقعة، عصائر فريش وحلويات. AURORA café menu.',
         'menu_url' => '',
         'shifts_enabled' => '0',
+        'ordering_enabled' => '1',
     ];
 
     protected $primaryKey = 'key';

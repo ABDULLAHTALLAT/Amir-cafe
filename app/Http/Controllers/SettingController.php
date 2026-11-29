@@ -27,6 +27,7 @@ class SettingController extends Controller
         ]);
         unset($data['logo']);
         $data['shifts_enabled'] = $request->boolean('shifts_enabled') ? '1' : '0';
+        $data['ordering_enabled'] = $request->boolean('ordering_enabled') ? '1' : '0';
 
         if ($file = $request->file('logo')) {
             $name = 'logo-'.Str::random(12).'.'.$file->guessExtension();
