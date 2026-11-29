@@ -19,6 +19,7 @@
             @include('layouts.nav')
         </nav>
         <div class="foot">
+            <button type="button" class="btn" id="alerts-on">🔔 {{ __('Turn on order alerts') }}</button>
             <span>{{ auth()->user()->name }}</span>
             <a class="btn" href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}</a>
             <form method="post" action="{{ route('logout') }}">@csrf<button class="btn block">{{ __('Log out') }}</button></form>
@@ -30,6 +31,8 @@
         @yield('content')
     </main>
 </div>
+<a class="toast" id="toast" href="{{ route('online.index') }}" role="alert" hidden></a>
 @stack('scripts')
+<script src="{{ asset('js/order-alerts.js') }}" data-feed="{{ route('online.feed', [], false) }}" data-title="{{ __('New order') }}" data-on="{{ __('Order alerts are on') }}"></script>
 </body>
 </html>
