@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Ingredient;
 use App\Models\Invoice;
+use App\Models\OnlineOrder;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Shift;
@@ -21,7 +22,7 @@ class SaleService
      * Prices and totals are always computed here from the database, never trusted from the browser.
      * $data['token'] makes the request idempotent: a double click cannot create two invoices.
      */
-    public function checkout(array $data, User $cashier): Invoice
+    public function checkout(array $data, User $cashier, array $agreedPrices = [], ?float $agreedTaxRate = null): Invoice
     {
         $find = fn () => Invoice::where('token', $data['token'])->where('user_id', $cashier->id)->first();
         if ($existing = $find()) {
@@ -30,14 +31,14 @@ class SaleService
 
         try {
             // Retried automatically if MySQL reports a deadlock between two cashiers.
-            return DB::transaction(fn () => $this->createInvoice($data, $cashier), 3);
+            return DB::transaction(fn () => $this->createInvoice($data, $cashier, $agreedPrices, $agreedTaxRate), 3);
         } catch (UniqueConstraintViolationException $e) {
             // Two identical requests arrived together: return the one that was saved.
             return $find() ?? throw $e;
         }
     }
 
-    private function createInvoice(array $data, User $cashier): Invoice
+    private function createInvoice(array $data, User $cashier, array $agreedPrices, ?float $agreedTaxRate): Invoice
     {
         $quantities = [];
         $notes = [];
@@ -55,11 +56,13 @@ class SaleService
         $subtotal = 0;
         foreach ($quantities as $id => $qty) {
             $p = $products[$id];
-            $total = $p->price * $qty;
+            // Agreed prices come only from a saved online order, never from a request.
+            $price = $agreedPrices[$id] ?? $p->price;
+            $total = $price * $qty;
             $subtotal += $total;
             $lines[] = [
                 'product_id' => $p->id, 'name_ar' => $p->name_ar, 'name_en' => $p->name_en,
-                'price' => $p->price, 'cost' => $p->unitCost(), 'quantity' => $qty, 'total' => $total,
+                'price' => $price, 'cost' => $p->unitCost(), 'quantity' => $qty, 'total' => $total,
                 // A product is stocked either by its recipe or by its own piece count, never both.
                 'tracked' => $p->track_stock && $p->recipe->isEmpty(), 'note' => $notes[$id],
             ];
@@ -70,7 +73,7 @@ class SaleService
             throw ValidationException::withMessages(['discount' => __('Discount is larger than the total')]);
         }
 
-        $taxRate = (float) Setting::shop()['tax_rate'];
+        $taxRate = $agreedTaxRate ?? (float) Setting::shop()['tax_rate'];
         $tax = (int) round(($subtotal - $discount) * $taxRate / 100);
         $total = $subtotal - $discount + $tax;
 
@@ -133,6 +136,10 @@ class SaleService
             if (! $updated) {
                 throw ValidationException::withMessages(['invoice' => __('Invoice is already cancelled')]);
             }
+
+            // The customer of a cancelled online order sees that it was cancelled.
+            OnlineOrder::where('invoice_id', $invoice->id)->get()
+                ->each(fn (OnlineOrder $o) => $o->update(['status' => 'cancelled', 'reject_reason' => $reason]));
 
             $restore = [];
             foreach ($invoice->items()->with('ingredients')->get() as $item) {
