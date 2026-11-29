@@ -183,6 +183,8 @@ class ProductController extends Controller
             'name_ar' => 'required|string|max:100',
             'name_en' => 'required|string|max:100',
             'icon' => 'nullable|string|max:8',
+            'description_ar' => 'nullable|string|max:300',
+            'description_en' => 'nullable|string|max:300',
             'price' => 'required|numeric|min:0|max:1000000',
             'cost' => 'nullable|numeric|min:0|max:1000000',
             'low_stock_at' => 'required|integer|min:0|max:1000000',
