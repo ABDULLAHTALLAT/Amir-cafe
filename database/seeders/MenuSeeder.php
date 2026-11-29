@@ -164,7 +164,7 @@ class MenuSeeder extends Seeder
             $product = $category->products()->create([
                 'name_ar' => $nameAr, 'name_en' => $nameEn, 'icon' => $icon, 'price' => $price * 100,
                 'cost' => 0, 'track_stock' => false, 'stock' => 0, 'low_stock_at' => 0, 'image' => Product::sampleImage($nameEn),
-            ]);
+            ] + Product::sampleDescription($nameEn));
             foreach ($recipe as $key => $quantity) {
                 $product->recipe()->create(['ingredient_id' => $this->ids[$key], 'quantity' => $quantity]);
             }
@@ -179,7 +179,7 @@ class MenuSeeder extends Seeder
             $product = $category->products()->create([
                 'name_ar' => $nameAr, 'name_en' => $nameEn, 'icon' => $icon, 'price' => $price * 100,
                 'cost' => $cost * 100, 'track_stock' => true, 'stock' => 0, 'low_stock_at' => 10, 'image' => Product::sampleImage($nameEn),
-            ]);
+            ] + Product::sampleDescription($nameEn));
             $stock->move($product, $quantity, 'opening', null);
         }
     }

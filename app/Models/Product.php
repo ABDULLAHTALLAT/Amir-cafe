@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'name_ar', 'name_en', 'icon', 'price', 'cost', 'track_stock', 'stock', 'low_stock_at', 'is_active', 'image'];
+    protected $fillable = ['category_id', 'name_ar', 'name_en', 'icon', 'price', 'cost', 'track_stock', 'stock', 'low_stock_at', 'is_active', 'image', 'description_ar', 'description_en'];
 
     protected function casts(): array
     {
@@ -24,6 +24,16 @@ class Product extends Model
         $path = 'img/products/'.Str::slug($nameEn).'.webp';
 
         return is_file(public_path($path)) ? $path : null;
+    }
+
+    /** @return array{description_ar?: string, description_en?: string} Ready text for a sample product. */
+    public static function sampleDescription(string $nameEn): array
+    {
+        static $all = null;
+        $all ??= require database_path('data/descriptions.php');
+        $text = $all[preg_replace('/ (Single|Double)$/', '', $nameEn)] ?? null;
+
+        return $text ? ['description_ar' => $text[0], 'description_en' => $text[1]] : [];
     }
 
     public function imageUrl(): string
