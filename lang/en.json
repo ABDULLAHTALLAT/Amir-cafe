@@ -29,5 +29,22 @@
   "expense.supplies": "Supplies",
   "expense.other": "Other",
   "size.single": "Single",
-  "size.double": "Double"
+  "size.double": "Double",
+  "online.pending": "Order received, waiting for confirmation",
+  "online.preparing": "We are preparing your order",
+  "online.ready": "Your order is ready for pickup",
+  "online.on_the_way.dine_in": "Your order is coming to your table",
+  "online.on_the_way.delivery": "Your order is out with the delivery person",
+  "online.on_the_way.takeaway": "Your order is on the way",
+  "online.completed.dine_in": "Served at your table. Enjoy!",
+  "online.completed.delivery": "Delivered. Enjoy!",
+  "online.completed.takeaway": "Picked up. Enjoy!",
+  "online.rejected": "Sorry, we could not take this order",
+  "online.cancelled": "The order was cancelled",
+  "action.ready.takeaway": "Ready for pickup",
+  "action.on_the_way.dine_in": "Send to the table",
+  "action.on_the_way.delivery": "Send with delivery",
+  "action.completed.dine_in": "Served",
+  "action.completed.delivery": "Delivered",
+  "action.completed.takeaway": "Picked up"
 }

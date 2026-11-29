@@ -25,7 +25,10 @@ return [
     'required_with' => 'حقل :attribute مطلوب.',
     'before_or_equal' => ':attribute لا يمكن يكون في المستقبل.',
     'after_or_equal' => ':attribute لازم يكون بعد تاريخ البداية.',
+    'required_if' => 'حقل :attribute مطلوب.',
+    'required_unless' => 'حقل :attribute مطلوب.',
     'attributes' => [
+        'table_number' => 'رقم الترابيزة', 'customer_name' => 'الاسم', 'customer_phone' => 'رقم التليفون', 'address' => 'العنوان',
         'opening_cash' => 'رصيد أول الوردية', 'counted_cash' => 'المبلغ الفعلي', 'amount' => 'المبلغ', 'purchased_at' => 'تاريخ الشراء',
         'spent_at' => 'تاريخ المصروف', 'lines' => 'سطور المشتريات', 'cost_per_unit' => 'التكلفة', 'low_stock_at' => 'حد التنبيه',
         'name' => 'الاسم', 'username' => 'اسم المستخدم', 'password' => 'كلمة السر', 'name_ar' => 'الاسم بالعربي', 'name_en' => 'الاسم بالإنجليزي',
