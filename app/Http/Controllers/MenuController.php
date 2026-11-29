@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 
-/** The public menu customers open on their phones. It never exposes stock numbers or costs. */
+/**
+ * The public menu customers open on their phones. It never exposes costs or ingredient quantities;
+ * the stock count shows only as the order limit when fewer than 20 pieces are left.
+ */
 class MenuController extends Controller
 {
     private const SIZES = ['single' => [' سنجل', ' Single'], 'double' => [' دبل', ' Double']];
@@ -19,7 +22,20 @@ class MenuController extends Controller
             ->map(fn (Category $c) => ['id' => $c->id, 'name_ar' => $c->name_ar, 'name_en' => $c->name_en, 'dishes' => $this->dishes($c->products)])
             ->values();
 
-        return view('menu.index', ['sections' => $sections]);
+        // Everything the detail window and the cart need, keyed by product id.
+        $items = [];
+        foreach ($sections as $section) {
+            foreach ($section['dishes'] as $key => $dish) {
+                foreach ($dish['options'] as $option) {
+                    $items[$option['id']] = [
+                        'dish' => $section['id'].'-'.$key, 'size' => $option['size'] ? __('size.'.$option['size']) : '',
+                        'price' => $option['price'], 'available' => $option['available'], 'max' => $option['max'],
+                    ];
+                }
+            }
+        }
+
+        return view('menu.index', ['sections' => $sections, 'items' => (object) $items]);
     }
 
     /** Joins "Latte Single" and "Latte Double" into one dish with two prices, like a printed menu. */
@@ -29,10 +45,19 @@ class MenuController extends Controller
         foreach ($products as $product) {
             [$ar, $en, $size] = $this->splitSize($product);
             $key = $en.'|'.$ar;
-            $dishes[$key] ??= ['name_ar' => $ar, 'name_en' => $en, 'image' => $product->imageUrl(), 'options' => []];
+            $dishes[$key] ??= [
+                'name_ar' => $ar, 'name_en' => $en, 'image' => $product->imageUrl(),
+                'description' => app()->getLocale() === 'ar' ? $product->description_ar : $product->description_en,
+                // Ingredient names only: quantities and stock stay private.
+                'contains' => $product->recipe->map(fn ($r) => $r->ingredient->name)->values()->all(),
+                'options' => [],
+            ];
+            $left = $product->available();
             $dishes[$key]['options'][] = [
                 'id' => $product->id, 'size' => $size, 'price' => $product->price,
-                'available' => $product->available() !== 0,
+                'available' => $left !== 0,
+                // At most 20 of one item per order, and the real number only when fewer than that are left.
+                'max' => $left === null ? 20 : min(20, $left),
             ];
         }
 
