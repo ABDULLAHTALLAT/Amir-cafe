@@ -56,17 +56,23 @@ class MenuTest extends TestCase
         $this->product('Pepsi')->update(['is_active' => false]);
         $this->product('Coca-Cola')->update(['stock' => 0]);
 
-        foreach (['ar' => 'اختياراتي', 'en' => 'My choices'] as $locale => $text) {
+        foreach (['ar' => 'سلة الطلبات', 'en' => 'Your cart'] as $locale => $text) {
             $this->withSession(['locale' => $locale])->get('/menu')->assertOk()->assertSee($text)
                 ->assertSee('name="description"', false)->assertSee('property="og:image"', false)
-                ->assertDontSee('noindex')->assertDontSee('data-name="Pepsi', false)->assertDontSee('data-name="بيبسي"', false);
+                ->assertDontSee('noindex')->assertDontSee('data-name="Pepsi"', false)->assertDontSee('data-name="بيبسي"', false);
         }
         $html = $this->withSession(['locale' => 'en'])->get('/menu')->getContent();
         // Single and double share one card.
         $this->assertSame(1, substr_count($html, '<h3>Latte</h3>'));
-        $this->assertStringContainsString('data-name="Latte Double"', $html);
+        $this->assertStringContainsString('data-add="'.$this->product('Latte Double')->id.'"', $html);
         $this->assertStringContainsString('Not available now', $html);
-        $this->assertStringNotContainsString('data-name="Coca-Cola"', $html);
+        $this->assertStringNotContainsString('data-add="'.$this->product('Coca-Cola')->id.'"', $html);
+
+        // The data used by the cart leaves out hidden products as well.
+        preg_match('~<script type="application/json" id="menu-data">(.*?)</script>~s', $html, $match);
+        $items = json_decode($match[1], true)['items'];
+        $this->assertArrayNotHasKey($this->product('Pepsi')->id, $items);
+        $this->assertFalse($items[$this->product('Coca-Cola')->id]['available']);
     }
 
     public function test_menu_qr_page_warns_about_local_addresses(): void
