@@ -117,3 +117,10 @@ textarea{resize:vertical}
 .figures div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .figures small{display:block;color:var(--muted)}
 .figures b{font-size:19px}
+
+/* Online orders */
+.order{border-inline-start:5px solid var(--line)}
+.order.new{border-inline-start-color:var(--accent)}
+.count{margin-inline-start:auto;min-width:22px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;text-align:center}
+.count[hidden],.toast[hidden]{display:none}
+.toast{position:fixed;bottom:20px;inset-inline-end:20px;z-index:50;max-width:360px;padding:16px 20px;border-radius:14px;background:#e5484d;color:#fff;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.3)}

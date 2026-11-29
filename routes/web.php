@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuQrController;
 use App\Http\Controllers\BeanBatchController;
@@ -29,6 +31,11 @@ Route::get('/lang/{locale}', function (string $locale) {
 // Public: customers open this on their phones.
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
 
+// Public ordering. Each limit has its own counter so tracking never blocks ordering or logging in.
+Route::post('/order', [CustomerOrderController::class, 'store'])->middleware('throttle:8,1,order')->name('order.store');
+Route::get('/order/{tracking}', [CustomerOrderController::class, 'track'])->whereUuid('tracking')->name('order.track');
+Route::get('/order/{tracking}/status', [CustomerOrderController::class, 'status'])->whereUuid('tracking')->middleware('throttle:600,1,track')->name('order.status');
+
 Route::middleware('guest')->group(function () {
     Route::get('/setup', [AuthController::class, 'showSetup'])->name('setup');
     Route::post('/setup', [AuthController::class, 'setup'])->middleware('throttle:5,1');
@@ -46,6 +53,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/receipt', [InvoiceController::class, 'receipt'])->name('invoices.receipt');
+
+    Route::get('/online-orders', [OnlineOrderController::class, 'index'])->name('online.index');
+    Route::get('/online-orders/feed', [OnlineOrderController::class, 'feed'])->name('online.feed');
+    Route::post('/online-orders/{order}/accept', [OnlineOrderController::class, 'accept'])->name('online.accept');
+    Route::post('/online-orders/{order}/advance', [OnlineOrderController::class, 'advance'])->name('online.advance');
+    Route::post('/online-orders/{order}/reject', [OnlineOrderController::class, 'reject'])->name('online.reject');
 
     Route::get('/shifts', [ShiftController::class, 'index'])->name('shifts.index');
     Route::post('/shifts/open', [ShiftController::class, 'open'])->name('shifts.open');
