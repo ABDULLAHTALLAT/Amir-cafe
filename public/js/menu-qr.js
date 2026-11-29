@@ -72,7 +72,7 @@
 
     g.fillStyle = '#ffffff';
     g.font = "800 54px Cairo, sans-serif";
-    g.fillText('SCAN FOR OUR MENU', W / 2, 1258);
+    g.fillText(canvas.dataset.table ? `TABLE ${canvas.dataset.table} — SCAN TO ORDER` : 'SCAN FOR OUR MENU', W / 2, 1258);
     box(400, 1292, 200, 8, 4, aurora);
   }
 
