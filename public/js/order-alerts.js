@@ -62,6 +62,25 @@
     board.dataset.signature = fresh.dataset.signature;
   }
 
+  // These controls live on the orders board, which is replaced in place, so listen on the document.
+  document.addEventListener('click', async (event) => {
+    const copy = event.target.closest('[data-copy]');
+    if (!copy) return;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+    } catch (e) { // plain http: select the text and copy it the old way
+      const input = copy.parentElement.querySelector('input');
+      input.select();
+      document.execCommand('copy');
+    }
+    copy.textContent = '✅';
+  });
+  document.addEventListener('input', (event) => {
+    if (event.target.name !== 'driver_name') return;
+    const known = [...document.querySelectorAll('#drivers option')].find((o) => o.value === event.target.value);
+    if (known) event.target.form.elements.driver_phone.value = known.dataset.phone;
+  });
+
   async function poll() {
     try {
       const response = await fetch(script.dataset.feed, { headers: { Accept: 'application/json' } });
@@ -79,7 +98,7 @@
         if (!data.pending) $('toast').hidden = true;
         // Refresh the orders board when something changed, unless someone is typing on it.
         const typing = document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName);
-        const filled = board && [...document.querySelectorAll('input[name=reason]')].some((i) => i.value);
+        const filled = board && [...board.querySelectorAll('input:not([type=hidden])')].some((i) => i.value !== i.defaultValue);
         if (board && data.signature !== board.dataset.signature && !typing && !filled) await refreshBoard();
       }
     } catch (e) {}

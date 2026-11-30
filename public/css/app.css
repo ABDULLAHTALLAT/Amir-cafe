@@ -124,3 +124,8 @@ textarea{resize:vertical}
 .count{margin-inline-start:auto;min-width:22px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;text-align:center}
 .count[hidden],.toast[hidden]{display:none}
 .toast{position:fixed;bottom:20px;inset-inline-end:20px;z-index:50;max-width:360px;padding:16px 20px;border-radius:14px;background:#e5484d;color:#fff;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.inline{display:inline-flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.inline input{width:76px}
+.map{height:260px;border-radius:12px;overflow:hidden;direction:ltr;position:relative;z-index:0}
+.map-pin{display:grid;place-items:center;background:#fff;border:3px solid var(--accent);border-radius:50%}
+.map-pin span{font-size:22px;line-height:1}

@@ -4,6 +4,7 @@
 @php($m = fn ($v) => App\Support\Money::format((int) $v))
 <div class="head"><h1>🛎️ {{ __('Online orders') }}</h1></div>
 <p class="muted">{{ __('Keep this screen open and press "Turn on order alerts" to hear new orders.') }}</p>
+<datalist id="drivers">@foreach($drivers as $d)<option value="{{ $d->driver_name }}" data-phone="{{ $d->driver_phone }}"></option>@endforeach</datalist>
 <div id="orders-board" data-signature="{{ $signature }}">
 <h2>{{ __('New orders') }} ({{ $pending->count() }})</h2>
 <div class="grid g2">
@@ -13,6 +14,7 @@
             <form class="row" method="post" action="{{ route('online.accept', $o) }}">
                 @csrf
                 <select name="payment_method" aria-label="{{ __('Payment') }}"><option value="cash">{{ __('Cash') }}</option><option value="card">{{ __('Card') }}</option><option value="wallet">{{ __('Wallet') }}</option></select>
+                <label class="inline">⏱️ <input name="prep_minutes" type="number" min="1" max="180" value="{{ $shop['prep_minutes'] }}"> {{ __('minutes to prepare') }}</label>
                 <button class="btn primary">✅ {{ __('Accept and prepare') }}</button>
             </form>
             <form class="row" style="margin-top:8px" method="post" action="{{ route('online.reject', $o) }}" onsubmit="return confirm(@js(__('Reject this order?')))">
@@ -30,9 +32,23 @@
     @forelse($working as $o)
         <article class="card order">
             @include('online-order-body', ['o' => $o])
-            <div class="row">
-                <form method="post" action="{{ route('online.advance', $o) }}">
+            @if($o->status === 'on_the_way' && $o->driver_token)
+                @php($link = $driverBase.route('driver.show', $o->driver_token, false))
+                <p>🛵 <b>{{ $o->driver_name }}</b> · <a href="tel:{{ $o->driver_phone }}" dir="ltr">{{ $o->driver_phone }}</a> · {{ $o->driver_seen_at ? __('Sharing location') : __('Has not shared the location yet') }}</p>
+                <div class="row">
+                    <input readonly dir="ltr" value="{{ $link }}" aria-label="{{ __('Delivery person link') }}">
+                    <button type="button" class="btn" data-copy="{{ $link }}">📋 {{ __('Copy link') }}</button>
+                    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/{{ App\Support\Phone::whatsapp($o->driver_phone) }}?text={{ urlencode($link) }}">💬 {{ __('Send on WhatsApp') }}</a>
+                </div>
+            @endif
+            <div class="row" style="margin-top:8px">
+                <form method="post" class="row" action="{{ route('online.advance', $o) }}">
                     @csrf <input type="hidden" name="from" value="{{ $o->status }}">
+                    @if($o->order_type === 'delivery' && $o->nextStatus() === 'on_the_way')
+                        <input name="driver_name" required maxlength="100" list="drivers" autocomplete="off" placeholder="{{ __('Delivery person name') }}">
+                        <input name="driver_phone" required maxlength="20" type="tel" dir="ltr" placeholder="{{ __('Delivery person phone') }}">
+                        <label class="inline">⏱️ <input name="delivery_minutes" type="number" min="1" max="180" value="{{ $o->delivery_minutes }}"> {{ __('minutes to arrive') }}</label>
+                    @endif
                     <button class="btn primary">➡️ {{ __('action.'.$o->nextStatus().'.'.$o->order_type) }}</button>
                 </form>
                 {{-- A cashier can open only the invoices he made --}}
