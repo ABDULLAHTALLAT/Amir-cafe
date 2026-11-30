@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerAccountController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\DriverController;
 use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuQrController;
@@ -30,6 +33,17 @@ Route::get('/lang/{locale}', function (string $locale) {
 
 // Public: customers open this on their phones.
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+
+// Customer accounts, kept apart from staff accounts.
+Route::get('/account', [CustomerAccountController::class, 'show'])->name('account');
+Route::post('/account/register', [CustomerAccountController::class, 'register'])->middleware('throttle:10,1,customer-register')->name('account.register');
+Route::post('/account/login', [CustomerAccountController::class, 'login'])->middleware('throttle:10,1,customer-login')->name('account.login');
+Route::post('/account/logout', [CustomerAccountController::class, 'logout'])->name('account.logout');
+
+// The delivery person's secret link.
+Route::get('/driver/{token}', [DriverController::class, 'show'])->whereUuid('token')->name('driver.show');
+Route::post('/driver/{token}/location', [DriverController::class, 'location'])->whereUuid('token')->middleware('throttle:600,1,driver')->name('driver.location');
+Route::post('/driver/{token}/delivered', [DriverController::class, 'delivered'])->whereUuid('token')->name('driver.delivered');
 
 // Public ordering. Each limit has its own counter so tracking never blocks ordering or logging in.
 Route::post('/order', [CustomerOrderController::class, 'store'])->middleware('throttle:8,1,order')->name('order.store');
@@ -94,6 +108,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/categories', [ProductController::class, 'storeCategory'])->name('categories.store');
         Route::get('/inventory', [ProductController::class, 'inventory'])->name('inventory');
         Route::post('/inventory/{product}', [ProductController::class, 'adjust'])->name('inventory.adjust');
+
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::put('/customers/{customer}/password', [CustomerController::class, 'password'])->name('customers.password');
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
