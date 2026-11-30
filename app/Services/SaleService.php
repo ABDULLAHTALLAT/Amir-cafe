@@ -139,7 +139,9 @@ class SaleService
 
             // The customer of a cancelled online order sees that it was cancelled.
             OnlineOrder::where('invoice_id', $invoice->id)->get()
-                ->each(fn (OnlineOrder $o) => $o->update(['status' => 'cancelled', 'reject_reason' => $reason]));
+                ->each(fn (OnlineOrder $o) => $o->update([
+                    'status' => 'cancelled', 'reject_reason' => $reason, 'driver_lat' => null, 'driver_lng' => null, 'driver_seen_at' => null,
+                ]));
 
             $restore = [];
             foreach ($invoice->items()->with('ingredients')->get() as $item) {
