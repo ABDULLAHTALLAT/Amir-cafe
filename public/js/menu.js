@@ -43,11 +43,18 @@
     if (q === 0) delete cart[id];
     else if (Object.keys(cart).length < 30 || cart[id]) cart[id] = { q, note: note ?? cart[id]?.note ?? '' };
     token = null; // a changed cart is a new order
+    animate = String(id);
     render();
+    animate = null;
+    if (navigator.vibrate) navigator.vibrate(12);
+    $('bar').classList.remove('bump');
+    void $('bar').offsetWidth; // restart the animation
+    $('bar').classList.add('bump');
   }
 
+  let animate = null; // the item whose counter has just changed
   const stepper = (id) => {
-    const box = el('span', 'stepper');
+    const box = el('span', animate === String(id) ? 'stepper pop' : 'stepper');
     const plus = button('+', () => setQuantity(id, cart[id].q + 1));
     plus.disabled = cart[id].q >= items[id].max;
     box.append(button('−', () => setQuantity(id, cart[id].q - 1)), el('b', '', cart[id].q), plus);
@@ -167,16 +174,32 @@
   const uuid = () => ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) =>
     (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 
+  let picker = null;
+
+  // The map can only be measured once it is on screen.
+  function showMap() {
+    if (orderType !== 'delivery' || !$('sheet').open || !window.L) return;
+    if (!picker) picker = window.CafeMap.picker($('picker'), $('lat'), $('lng'), data.mapCenter);
+    setTimeout(() => picker.map.invalidateSize(), 300);
+  }
+
   function chooseType(type) {
     orderType = type;
     token = null;
     document.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('on', b.dataset.type === type));
     document.querySelectorAll('[data-for]').forEach((field) => { field.hidden = !field.dataset.for.split(' ').includes(type); });
+    showMap();
+  }
+
+  function fail(message) {
+    $('error').textContent = message;
+    $('error').hidden = false;
+    $('error').scrollIntoView({ block: 'nearest' });
   }
 
   async function send(event) {
     event.preventDefault();
-    if (sending || !Object.keys(cart).length) return;
+    if (!data.canOrder || sending || !Object.keys(cart).length) return;
     sending = true;
     token = token || uuid();
     $('error').hidden = true;
@@ -184,6 +207,7 @@
     $('send').disabled = true;
     $('send').textContent = T.sending;
     const value = (id) => $(id).value.trim() || null;
+    const delivery = orderType === 'delivery';
     try {
       const response = await fetch(data.orderUrl, {
         method: 'POST',
@@ -193,13 +217,17 @@
           items: Object.entries(cart).map(([id, line]) => ({ id: Number(id), quantity: line.q, note: line.note || null })),
           order_type: orderType,
           table_number: orderType === 'dine_in' ? value('table_number') : null,
-          customer_name: orderType === 'dine_in' ? null : value('customer_name'),
-          customer_phone: orderType === 'dine_in' ? null : value('customer_phone'),
-          address: orderType === 'delivery' ? value('address') : null,
+          address: delivery ? value('address') : null,
+          lat: delivery ? value('lat') : null,
+          lng: delivery ? value('lng') : null,
           note: value('order_note'),
         }),
       });
       const body = await response.json().catch(() => ({}));
+      if (response.status === 401 && body.login_url) {
+        window.location.assign(body.login_url);
+        return;
+      }
       if (!response.ok) {
         if (response.status === 419) throw new Error(T.expired);
         if (response.status === 429) throw new Error(T.wait);
@@ -211,22 +239,34 @@
       store.set('aurora-tracking', body.tracking_url);
       window.location.assign(body.tracking_url);
     } catch (e) {
-      $('error').textContent = e instanceof TypeError ? T.failed : e.message;
-      $('error').hidden = false;
+      fail(e instanceof TypeError ? T.failed : e.message);
       $('send').disabled = false;
       $('send').textContent = label;
       sending = false;
     }
   }
 
-  if ($('checkout')) {
-    $('checkout').addEventListener('submit', send);
+  if ($('checkout')) $('checkout').addEventListener('submit', send);
+
+  // A table card's QR code carries the table number. It is kept while the customer signs in.
+  const table = new URLSearchParams(window.location.search).get('table');
+  if (table) {
+    try { sessionStorage.setItem('aurora-table', table.slice(0, 20)); } catch (e) {}
+  }
+
+  if (data.canOrder) {
     document.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => chooseType(b.dataset.type)));
-    // A table card's QR code carries the table number.
-    const table = new URLSearchParams(window.location.search).get('table');
-    if (table) {
-      try { sessionStorage.setItem('aurora-table', table.slice(0, 20)); } catch (e) {}
-    }
+    $('bar').addEventListener('click', showMap);
+    $('locate').addEventListener('click', () => {
+      // Browsers share the location only on https (or on the café computer itself).
+      if (!navigator.geolocation || !window.isSecureContext || !picker) return fail(T.noLocation);
+      navigator.geolocation.getCurrentPosition(
+        (position) => { $('error').hidden = true; picker.choose(position.coords.latitude, position.coords.longitude, true); },
+        () => fail(T.noLocation),
+        { enableHighAccuracy: true, timeout: 12000 },
+      );
+    });
+    $('lat').addEventListener('change', () => { token = null; });
     try { $('table_number').value = sessionStorage.getItem('aurora-table') || ''; } catch (e) {}
     chooseType('dine_in');
   }
@@ -265,4 +305,9 @@
   }
 
   render();
+  // Back from signing in: open the cart again.
+  if (new URLSearchParams(window.location.search).get('cart') && Object.keys(cart).length) {
+    $('sheet').showModal();
+    showMap();
+  }
 })();

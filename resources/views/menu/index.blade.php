@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ __('Menu') }} — {{ $shop['name'] }}</title>
     <meta name="description" content="{{ $shop['meta_description'] }}">
-    <meta name="theme-color" content="#0a0c11">
+    <meta name="theme-color" content="#ffffff">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ __('Menu') }} — {{ $shop['name'] }}">
     <meta property="og:description" content="{{ $shop['meta_description'] }}">
@@ -18,17 +18,19 @@
     <meta property="og:url" content="{{ route('menu') }}">
     <link rel="icon" href="{{ asset($shop['mark']) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
+    @if($ordering && $customer)<link rel="stylesheet" href="{{ asset('lib/leaflet/leaflet.css') }}">@endif
     <link rel="stylesheet" href="{{ asset('css/menu.css') }}">
 </head>
 <body>
 <header class="hero">
     <img src="{{ asset($shop['mark']) }}" alt="" width="64" height="64">
-    <div>
+    <div class="name">
         <h1>{{ $shop['name'] }}</h1>
         @if($shop['address'])<p>{{ $shop['address'] }}</p>@endif
         @if($shop['phone'])<p><a href="tel:{{ $shop['phone'] }}" dir="ltr">{{ $shop['phone'] }}</a></p>@endif
     </div>
-    <a class="lang" href="{{ route('lang', $ar ? 'en' : 'ar') }}">{{ $ar ? 'English' : 'العربية' }}</a>
+    @if($ordering)<a class="pill account" href="{{ route('account') }}">👤 {{ $customer ? __('My account') : __('Sign in') }}</a>@endif
+    <a class="pill" href="{{ route('lang', $ar ? 'en' : 'ar') }}">{{ $ar ? 'EN' : 'ع' }}</a>
 </header>
 <a class="current" id="current" href="#" hidden>🛵 <span>{{ __('Follow your current order') }}</span> <b>←</b></a>
 <div class="search"><input id="search" type="search" placeholder="{{ __('Search the menu') }}" aria-label="{{ __('Search') }}"></div>
@@ -102,20 +104,32 @@
     <div class="sum grand"><span>{{ __('Total') }}</span><b><span id="total">0.00</span> {{ $currency }}</b></div>
     @if($ordering)
     <form id="checkout" novalidate>
-        <h3>{{ __('How do you want your order?') }}</h3>
-        <div class="types">
-            <button type="button" data-type="dine_in" class="on">🍽️ {{ __('order.dine_in') }}</button>
-            <button type="button" data-type="takeaway">🥤 {{ __('order.takeaway') }}</button>
-            <button type="button" data-type="delivery">🛵 {{ __('order.delivery') }}</button>
-        </div>
-        <label data-for="dine_in">{{ __('Table number') }}<input id="table_number" maxlength="20" inputmode="numeric"></label>
-        <label data-for="takeaway delivery">{{ __('Your name') }}<input id="customer_name" maxlength="100" autocomplete="name"></label>
-        <label data-for="takeaway delivery">{{ __('Phone number') }}<input id="customer_phone" maxlength="20" type="tel" autocomplete="tel" dir="ltr"></label>
-        <label data-for="delivery">{{ __('Delivery address') }}<input id="address" maxlength="200" autocomplete="street-address"></label>
-        <label>{{ __('Order note') }}<input id="order_note" maxlength="200"></label>
-        <p class="pay-note">{{ __('You pay at the café or when the order arrives.') }}</p>
-        <p class="error" id="error" role="alert" hidden></p>
-        <button type="submit" class="primary" id="send">{{ __('Send order') }}</button>
+        @if($customer)
+            <div class="who"><span aria-hidden="true">👤</span><div><b>{{ $customer->name }}</b><span dir="ltr">{{ $customer->phone }}</span></div></div>
+            <h3>{{ __('How do you want your order?') }}</h3>
+            <div class="types">
+                <button type="button" data-type="dine_in" class="on">🍽️ {{ __('order.dine_in') }}</button>
+                <button type="button" data-type="takeaway">🥤 {{ __('order.takeaway') }}</button>
+                <button type="button" data-type="delivery">🛵 {{ __('order.delivery') }}</button>
+            </div>
+            <label data-for="dine_in">{{ __('Table number') }}<input id="table_number" maxlength="20" inputmode="numeric"></label>
+            <div data-for="delivery">
+                <label>{{ __('Delivery address') }}<input id="address" maxlength="200" autocomplete="street-address" value="{{ $customer->address }}"></label>
+                <h3>📍 {{ __('Where should we bring it?') }}</h3>
+                <p>{{ __('Tap the map on your door, so the delivery person finds you.') }}</p>
+                <button type="button" class="secondary" id="locate">🎯 {{ __('Use my current location') }}</button>
+                <div class="map" id="picker"></div>
+                <input type="hidden" id="lat" value="{{ $customer->lat }}">
+                <input type="hidden" id="lng" value="{{ $customer->lng }}">
+            </div>
+            <label>{{ __('Order note') }}<input id="order_note" maxlength="200"></label>
+            <p class="pay-note">{{ __('You pay at the café or when the order arrives.') }}</p>
+            <p class="error" id="error" role="alert" hidden></p>
+            <button type="submit" class="primary" id="send">{{ __('Send order') }}</button>
+        @else
+            <p class="pay-note">{{ __('Create an account or sign in to send your order. Your cart stays as it is.') }}</p>
+            <a class="primary" href="{{ route('account', ['next' => 'cart']) }}">{{ __('Continue to order') }}</a>
+        @endif
     </form>
     @endif
     <button type="button" class="clear" id="clear">{{ __('Empty the cart') }}</button>
@@ -125,14 +139,21 @@
     'items' => $items,
     'taxRate' => (float) $shop['tax_rate'],
     'orderUrl' => route('order.store', [], false),
+    'canOrder' => $ordering && $customer !== null,
+    'mapCenter' => $shop['shop_lat'] !== '' ? [(float) $shop['shop_lat'], (float) $shop['shop_lng']] : [30.0444, 31.2357],
     'csrf' => csrf_token(),
     'text' => [
         'currency' => $currency, 'addToCart' => __('Add to cart'), 'update' => __('Update cart'), 'remove' => __('Remove from cart'),
         'failed' => __('Could not send the order. Check the connection and try again.'),
         'expired' => __('Please refresh the page and try again.'), 'wait' => __('Please wait a minute and try again.'),
         'sending' => __('Sending...'),
+        'noLocation' => __('We could not read your location. Tap the map instead.'),
     ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
+@if($ordering && $customer)
+<script src="{{ asset('lib/leaflet/leaflet.js') }}"></script>
+<script src="{{ asset('js/maps.js') }}"></script>
+@endif
 <script src="{{ asset('js/menu.js') }}"></script>
 </body>
 </html>
