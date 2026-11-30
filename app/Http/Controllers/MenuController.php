@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * The public menu customers open on their phones. It never exposes costs or ingredient quantities;
@@ -35,7 +36,7 @@ class MenuController extends Controller
             }
         }
 
-        return view('menu.index', ['sections' => $sections, 'items' => (object) $items]);
+        return view('menu.index', ['sections' => $sections, 'items' => (object) $items, 'customer' => Auth::guard('customer')->user()]);
     }
 
     /** Joins "Latte Single" and "Latte Double" into one dish with two prices, like a printed menu. */
