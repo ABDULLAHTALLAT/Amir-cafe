@@ -46,6 +46,7 @@ jobs:
           for image in $(grep -o 'img/products/[a-z0-9-]*\.webp' menu.html | sort -u); do curl --fail --silent --show-error "http://127.0.0.1:8000/$image" > /dev/null; done
           grep -q 'id="checkout"' menu.html
           rm menu.html
+          for path in account lib/leaflet/leaflet.js lib/leaflet/leaflet.css js/maps.js js/track.js js/driver.js; do curl --fail --silent --show-error "http://127.0.0.1:8000/$path" > /dev/null; done
           curl --fail --silent --show-error http://127.0.0.1:8000/fonts/cairo-arabic-400-normal.woff2 > /dev/null
       - name: Prepare full package (with vendor and .env)
         run: |
