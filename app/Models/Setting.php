@@ -20,6 +20,10 @@ class Setting extends Model
         'menu_url' => '',
         'shifts_enabled' => '0',
         'ordering_enabled' => '1',
+        'prep_minutes' => '15',
+        'delivery_minutes' => '25',
+        'shop_lat' => '',
+        'shop_lng' => '',
     ];
 
     protected $primaryKey = 'key';

@@ -23,6 +23,10 @@ class SettingController extends Controller
             'footer' => 'nullable|string|max:200',
             'tax_rate' => 'required|numeric|min:0|max:100',
             'meta_description' => 'nullable|string|max:200',
+            'prep_minutes' => 'sometimes|required|integer|min:1|max:180',
+            'delivery_minutes' => 'sometimes|required|integer|min:1|max:180',
+            'shop_lat' => 'nullable|numeric|between:-90,90',
+            'shop_lng' => 'nullable|required_with:shop_lat|numeric|between:-180,180',
             'logo' => 'nullable|file|mimes:png,jpg,jpeg,webp|max:2048',
         ]);
         unset($data['logo']);
