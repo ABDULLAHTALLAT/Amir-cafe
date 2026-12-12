@@ -7,13 +7,13 @@
     <title>{{ __('My account') }} — {{ $shop['name'] }}</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#ffffff">
-    <link rel="icon" href="{{ asset($shop['mark']) }}">
+    <link rel="icon" href="{{ asset($shop['mark_dark']) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/menu.css') }}">
 </head>
 <body class="page">
 <header class="hero">
-    <img src="{{ asset($shop['mark']) }}" alt="" width="60" height="60">
+    <img src="{{ asset($shop['mark_dark']) }}" alt="" width="60" height="60">
     <div class="name"><h1>{{ $customer->name }}</h1><p dir="ltr">{{ $customer->phone }}</p></div>
     <a class="pill" href="{{ route('lang', $ar ? 'en' : 'ar') }}">{{ $ar ? 'EN' : 'ع' }}</a>
 </header>

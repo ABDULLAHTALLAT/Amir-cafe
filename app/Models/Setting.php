@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
 {
-    public const DEFAULT_LOGO = 'img/logo.jpg';
+    public const DEFAULT_LOGO = 'img/logo.png';
 
     public const DEFAULTS = [
         'name_ar' => 'أورورا',
@@ -41,12 +41,15 @@ class Setting extends Model
         $shop = array_merge(self::DEFAULTS, self::query()->pluck('value', 'key')->map(fn ($v) => (string) $v)->all());
         $shop['name'] = app()->getLocale() === 'ar' ? $shop['name_ar'] : $shop['name_en'];
 
-        // The old default logo file no longer exists.
-        if ($shop['logo'] === 'img/logo.svg') {
+        // The old default logo files no longer exist.
+        if (in_array($shop['logo'], ['img/logo.svg', 'img/logo.jpg'], true)) {
             $shop['logo'] = self::DEFAULT_LOGO;
         }
         $isDefault = $shop['logo'] === self::DEFAULT_LOGO;
+        // The default logo has no background. The white version is for dark screens, the dark one for white pages.
         $shop['mark'] = $isDefault ? 'img/logo-mark.png' : $shop['logo'];
+        $shop['mark_dark'] = $isDefault ? 'img/logo-mark-dark.png' : $shop['logo'];
+        $shop['logo_dark'] = $isDefault ? 'img/logo-dark.png' : $shop['logo'];
         // Thermal printers need black on white.
         $shop['print_logo'] = $isDefault ? 'img/logo-print.png' : $shop['logo'];
 

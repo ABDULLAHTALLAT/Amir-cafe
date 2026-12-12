@@ -14,16 +14,16 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ __('Menu') }} — {{ $shop['name'] }}">
     <meta property="og:description" content="{{ $shop['meta_description'] }}">
-    <meta property="og:image" content="{{ asset($shop['logo']) }}">
+    <meta property="og:image" content="{{ asset($shop['logo_dark']) }}">
     <meta property="og:url" content="{{ route('menu') }}">
-    <link rel="icon" href="{{ asset($shop['mark']) }}">
+    <link rel="icon" href="{{ asset($shop['mark_dark']) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     @if($ordering && $customer)<link rel="stylesheet" href="{{ asset('lib/leaflet/leaflet.css') }}">@endif
     <link rel="stylesheet" href="{{ asset('css/menu.css') }}">
 </head>
 <body>
 <header class="hero">
-    <img src="{{ asset($shop['mark']) }}" alt="" width="64" height="64">
+    <img src="{{ asset($shop['mark_dark']) }}" alt="" width="64" height="64">
     <div class="name">
         <h1>{{ $shop['name'] }}</h1>
         @if($shop['address'])<p>{{ $shop['address'] }}</p>@endif

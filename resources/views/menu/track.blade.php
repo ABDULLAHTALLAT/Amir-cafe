@@ -16,14 +16,14 @@
     <title>{{ __('Your order') }} {{ $order->number() }} — {{ $shop['name'] }}</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#ffffff">
-    <link rel="icon" href="{{ asset($shop['mark']) }}">
+    <link rel="icon" href="{{ asset($shop['mark_dark']) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     @if($delivery)<link rel="stylesheet" href="{{ asset('lib/leaflet/leaflet.css') }}">@endif
     <link rel="stylesheet" href="{{ asset('css/menu.css') }}">
 </head>
 <body class="page">
 <header class="hero">
-    <img src="{{ asset($shop['mark']) }}" alt="" width="60" height="60">
+    <img src="{{ asset($shop['mark_dark']) }}" alt="" width="60" height="60">
     <div class="name"><h1>{{ $shop['name'] }}</h1><p>{{ __('Your order') }} {{ $order->number() }}</p></div>
     <a class="pill" href="{{ route('lang', $ar ? 'en' : 'ar') }}">{{ $ar ? 'EN' : 'ع' }}</a>
 </header>

@@ -17,7 +17,7 @@
 </head>
 <body class="page">
 <header class="hero">
-    <img src="{{ asset($shop['mark']) }}" alt="" width="60" height="60">
+    <img src="{{ asset($shop['mark_dark']) }}" alt="" width="60" height="60">
     <div class="name"><h1>🛵 {{ __('Delivery') }} {{ $order->number() }}</h1><p>{{ $shop['name'] }}</p></div>
 </header>
 <div class="track">

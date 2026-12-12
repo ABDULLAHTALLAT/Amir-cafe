@@ -14,7 +14,7 @@
 </form>
 <div class="card center">
     @if($table !== null)<p><b>{{ __('Table') }} {{ $table }}</b></p>@endif
-    <canvas data-table="{{ $table }}" id="qr" data-url="{{ $url }}" data-logo="{{ asset($shop['mark']) }}" data-name="{{ $shop['name_en'] }}" style="width:100%;max-width:380px;border-radius:18px"></canvas>
+    <canvas data-table="{{ $table }}" id="qr" data-url="{{ $url }}" data-logo="{{ asset($shop['mark_dark']) }}" data-name="{{ $shop['name_en'] }}" style="width:100%;max-width:380px;border-radius:18px"></canvas>
     <p class="row" style="justify-content:center;margin-top:12px">
         <button type="button" class="btn primary" id="download">⬇️ {{ __('Download image') }}</button>
         <button type="button" class="btn" id="print">🖨️ {{ __('Print') }}</button>
