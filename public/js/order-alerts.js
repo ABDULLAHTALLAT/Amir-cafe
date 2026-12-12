@@ -60,6 +60,7 @@
     if (!fresh) return;
     board.innerHTML = fresh.innerHTML;
     board.dataset.signature = fresh.dataset.signature;
+    document.dispatchEvent(new Event('board:updated'));
   }
 
   // These controls live on the orders board, which is replaced in place, so listen on the document.
