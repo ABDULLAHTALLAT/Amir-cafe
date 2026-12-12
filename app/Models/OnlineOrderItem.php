@@ -15,6 +15,11 @@ class OnlineOrderItem extends Model
         return ['price' => 'integer', 'quantity' => 'integer'];
     }
 
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+
     public function getNameAttribute(): string
     {
         return app()->getLocale() === 'ar' ? $this->name_ar : $this->name_en;

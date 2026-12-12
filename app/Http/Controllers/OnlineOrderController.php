@@ -13,9 +13,11 @@ class OnlineOrderController extends Controller
 {
     public function index()
     {
-        $active = OnlineOrder::with('items', 'invoice', 'customer')->whereIn('status', OnlineOrder::ACTIVE)->orderBy('id')->get();
+        $active = OnlineOrder::with('items.product.category', 'invoice', 'customer')->whereIn('status', OnlineOrder::ACTIVE)->orderBy('id')->get();
 
         return view('online-orders', [
+            // New orders first, then the ones being prepared, oldest first in each group.
+            'orders' => $active->sortBy(fn ($o) => [$o->status === 'pending' ? 0 : 1, $o->id])->values(),
             'pending' => $active->where('status', 'pending'),
             'working' => $active->where('status', '!=', 'pending'),
             'finished' => OnlineOrder::whereNotIn('status', OnlineOrder::ACTIVE)->whereDate('updated_at', today())->latest('updated_at')->limit(30)->get(),
