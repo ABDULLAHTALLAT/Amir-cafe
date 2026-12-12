@@ -18,13 +18,15 @@ function page() {
   const rr = (x, y, w, h, r, fill) => path(() => g.roundRect(x, y, w, h, r), fill);
   const shadow = (x, y, rx) => { g.save(); g.filter = 'blur(9px)'; oval(x, y, rx, 13, 'rgba(40,20,5,.30)'); g.restore(); };
 
+  // Clean studio look: a tinted backdrop, a soft halo behind the item and a pale table. Mugs and plates are drawn larger.
+  let zoomed = false;
+  const zoom = () => { if (zoomed) return; zoomed = true; g.save(); g.translate(240, 312); g.scale(1.26, 1.26); g.translate(-240, -312); };
   function background(tint) {
-    g.fillStyle = lin(0, 0, 0, H, [shade(tint, .86), shade(tint, .68)]); g.fillRect(0, 0, W, H);
-    const light = g.createRadialGradient(150, 70, 10, 150, 70, 300); light.addColorStop(0, 'rgba(255,255,255,.75)'); light.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = light; g.fillRect(0, 0, W, H);
-    g.fillStyle = lin(0, 250, 0, H, ['#a8744a', '#7a4e2e']); g.fillRect(0, 262, W, H - 262);
-    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(60,30,10,${.06 + rnd() * .1})`; g.lineWidth = 1 + rnd() * 2; const y = 266 + rnd() * 92;
-      path(() => { g.moveTo(0, y); g.bezierCurveTo(150, y + rnd() * 8 - 4, 320, y + rnd() * 8 - 4, W, y); }, null, g.strokeStyle, g.lineWidth); }
+    g.fillStyle = lin(0, 0, 0, H, [shade(tint, .9), shade(tint, .74)]); g.fillRect(0, 0, W, H);
+    const halo = g.createRadialGradient(240, 190, 10, 240, 190, 250); halo.addColorStop(0, 'rgba(255,255,255,.92)'); halo.addColorStop(.55, 'rgba(255,255,255,.4)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = halo; g.fillRect(0, 0, W, H);
+    g.fillStyle = lin(0, 268, 0, H, ['#faf6f0', '#e9dfd1']); g.fillRect(0, 268, W, H - 268);
+    g.fillStyle = 'rgba(80,50,20,.10)'; g.fillRect(0, 268, W, 3);
   }
   const bean = (x, y, a) => { oval(x, y, 11, 8, lin(x - 10, y - 8, x + 10, y + 8, ['#7a4a2b', '#3a1f0f']), a);
     g.save(); g.translate(x, y); g.rotate(a); path(() => { g.moveTo(-8, 1); g.bezierCurveTo(-3, -4, 3, 4, 8, -1); }, null, '#241208', 1.6); g.restore(); };
@@ -88,6 +90,7 @@ function page() {
     if (o.rim) garnish(o.rim, x - tw / 2 + 4, top + 4);
   }
   function mug(o) {
+    zoom();
     const x = o.x || 222, w = o.w || 180, h = o.h || 130, bottom = 292, top = bottom - h;
     shadow(x, bottom + 12, w * .75);
     oval(x, bottom + 4, w * .82, 24, lin(0, bottom - 18, 0, bottom + 28, ['#ffffff', '#d8d2ca'])); oval(x, bottom, w * .5, 12, '#c9c1b7');
@@ -110,7 +113,7 @@ function page() {
     rr(x - 21, top, 42, 24, 5, '#1d78b8'); rr(x - w / 2, 196, w, 52, 0, '#ffffff'); rr(x - w / 2, 214, w, 16, 0, '#39a7dd');
     path(() => { g.moveTo(x - w / 2 + 14, top + 108); g.lineTo(x - w / 2 + 14, 186); }, null, 'rgba(255,255,255,.8)', 8);
   }
-  const plate = () => { shadow(240, 306, 170); oval(240, 290, 168, 34, lin(0, 258, 0, 324, ['#ffffff', '#d6cfc6'])); oval(240, 287, 128, 24, '#f4efe9'); };
+  const plate = () => { zoom(); shadow(240, 306, 170); oval(240, 290, 168, 34, lin(0, 258, 0, 324, ['#ffffff', '#d6cfc6'])); oval(240, 287, 128, 24, '#f4efe9'); };
   function cake(o) {
     plate();
     path(() => { g.moveTo(130, 200); g.lineTo(300, 220); g.lineTo(300, 292); g.lineTo(130, 268); g.closePath(); }, o.side);
@@ -131,7 +134,7 @@ function page() {
       for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, d = .45 + rnd() * .45; g.save(); g.translate(240 + Math.cos(a) * 100 * d, 224 + Math.sin(a) * 56 * d); g.rotate(rnd() * 3); rr(-7, -2, 14, 4, 2, ['#fff', '#ffe45c', '#5cd6ff', '#7ee081'][i % 4]); g.restore(); } },
     muffin() { plate(); path(() => { g.moveTo(180, 215); g.lineTo(300, 215); g.lineTo(282, 292); g.lineTo(198, 292); g.closePath(); }, '#c9503f'); for (let i = 1; i < 8; i++) path(() => { g.moveTo(180 + i * 15, 218); g.lineTo(198 + i * 10.5, 290); }, null, 'rgba(0,0,0,.18)', 4);
       for (const [x, y, r] of [[200, 205, 38], [280, 205, 38], [240, 185, 60]]) oval(x, y, r, r * .72, lin(x, y - r, x, y + r, ['#dc9a4b', '#9a5a22'])); for (let i = 0; i < 20; i++) oval(190 + rnd() * 100, 160 + rnd() * 52, 5, 5, '#3d2a63'); },
-    chips() { shadow(240, 304, 130); for (let i = 0; i < 26; i++) oval(170 + rnd() * 140, 175 + rnd() * 55, 34, 22, lin(0, 160, 0, 250, ['#ffe08a', '#e5a52c']), rnd() * 3);
+    chips() { zoom(); shadow(240, 304, 130); for (let i = 0; i < 26; i++) oval(170 + rnd() * 140, 175 + rnd() * 55, 34, 22, lin(0, 160, 0, 250, ['#ffe08a', '#e5a52c']), rnd() * 3);
       path(() => { g.moveTo(118, 220); g.bezierCurveTo(132, 330, 348, 330, 362, 220); g.closePath(); }, lin(118, 0, 362, 0, ['#ee6a52', '#c63d2d', '#95261b'])); },
     biscuits() { plate(); for (const [x, y, a] of [[190, 262, -.15], [292, 258, .2], [238, 232, -.05], [240, 202, .1]]) { g.save(); g.translate(x, y); g.rotate(a); rr(-62, -20, 124, 38, 9, lin(0, -20, 0, 18, ['#efbd72', '#bd7d33'])); for (let i = -3; i < 4; i++) oval(i * 16, -2, 3, 3, '#8c5723'); g.restore(); } },
     bar() { plate(); g.save(); g.translate(240, 225); g.rotate(-.18); rr(-118, -56, 236, 112, 10, '#4a2411'); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) rr(-108 + i * 55, -46 + j * 47, 49, 41, 5, lin(0, -46, 0, 46, ['#7a421f', '#58290f'])); g.restore(); },
@@ -178,7 +181,7 @@ function page() {
     else if (has('americano', 'instant coffee black')) paint = () => mug({ color: '#35170a', cup: has('instant') ? '#c9503f' : '#2f5d62', h: dbl ? 146 : 130, w: dbl ? 176 : 160, froth: 12, garnish: 'beans' });
     else paint = () => mug({ color: '#9a5a2c', cup: has('cappuccino') ? '#23424a' : has('latte') ? '#f4efe8' : has('mocha') ? '#7b3045' : has('flat') ? '#4d5560' : has('french') ? '#c98a45' : '#e7ded2', w: dbl ? 194 : 168, h: dbl ? 138 : 120,
       foam: '#ecd2ab', art: has('latte', 'flat', 'caramel'), drizzle: '#c2761a', garnish: has('hazelnut') ? 'nuts' : has('caramel') ? 'caramel' : has('mocha') ? 'choco' : has('french') ? 'biscuit' : 'beans' });
-    g.clearRect(0, 0, W, H); background(tint); paint();
+    zoomed = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); background(tint); paint(); if (zoomed) g.restore();
     return c.toDataURL('image/webp', .84).split(',')[1];
   };
 }
