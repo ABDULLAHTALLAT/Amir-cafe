@@ -46,5 +46,10 @@
   "action.on_the_way.delivery": "Send with delivery",
   "action.completed.dine_in": "Served",
   "action.completed.delivery": "Delivered",
-  "action.completed.takeaway": "Picked up"
+  "action.completed.takeaway": "Picked up",
+  ":count item|:count items": "{1} :count item|[2,*] :count items",
+  "state.pending": "New",
+  "state.preparing": "In progress",
+  "state.ready": "Ready",
+  "state.on_the_way": "On the way"
 }

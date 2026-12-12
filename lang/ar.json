@@ -66,7 +66,7 @@
   "Clear the current order?": "تمسح الطلب الحالي؟",
   "Invoice": "فاتورة",
   "Date": "التاريخ",
-  "Customer": "العميل",
+  "Customer": "عميل",
   "Item": "الصنف",
   "Qty": "الكمية",
   "Price": "السعر",
@@ -440,5 +440,14 @@
   "Keep this page open and the screen on while you are on the way.": "سيب الصفحة مفتوحة والشاشة منوّرة طول الطريق.",
   "Could not send the location. Check the internet.": "المكان ما اتبعتش، اتأكد من النت.",
   "Allow location access in the browser, then try again.": "اسمح للمتصفح بالوصول للمكان وجرّب تاني.",
-  "Location sharing needs the site to be opened over https.": "مشاركة المكان محتاجة الموقع يفتح بـ https."
+  "Location sharing needs the site to be opened over https.": "مشاركة المكان محتاجة الموقع يفتح بـ https.",
+  "Order line": "طابور الطلبات",
+  "Order items": "أصناف الطلب",
+  "Order details": "تفاصيل الطلب",
+  "Order": "طلب",
+  ":count item|:count items": "{1} صنف|[2,10] :count أصناف|[11,*] :count صنف",
+  "state.pending": "جديد",
+  "state.preparing": "بيتحضّر",
+  "state.ready": "جاهز",
+  "state.on_the_way": "في الطريق"
 }
