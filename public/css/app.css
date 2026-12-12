@@ -186,3 +186,22 @@ textarea{resize:vertical}
 .place:active{transform:scale(.96)}
 .ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #fff;background:rgba(255,255,255,.4);border-radius:99px;min-height:42px;padding:6px 16px;font-weight:700;cursor:pointer}
 @media(max-width:1099px){.resto{grid-template-columns:1fr;padding:10px;border-radius:18px}.resto-side{position:static;max-height:none}}
+
+/* responsive polish: phones and small tablets */
+html,body{max-width:100%;overflow-x:hidden}
+img,canvas,video{max-width:100%}
+@media(max-width:700px){
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .head{flex-wrap:wrap;gap:8px}
+  .head .btn,.head form{flex:0 0 auto}
+  .main{padding:12px}
+  .card{padding:14px}
+  .btn,button,.tabs a{min-height:42px}
+  input,select,textarea{font-size:16px}
+  .row>input,.row>select{min-width:100px}
+  .g3,.g2,.g4{grid-template-columns:1fr}
+  .seg{display:flex;width:100%}.seg button{flex:1;justify-content:center;padding:6px 8px}
+  .line-grid{grid-template-columns:1fr 1fr}
+  .items-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){.line-grid{grid-template-columns:1fr}}
